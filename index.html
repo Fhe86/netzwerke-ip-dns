@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer findet die Seite? Netzwerke mit Filius</title>
+<meta name="description" content="Informatik: IP-Adresse, DNS-Server und Webserver in Filius. Ablauf, Präsentation, Material und Lösungen auf einer Seite.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --ink:#17303A; --muted:#5A6B72; --line:#CFE0DE; --bg:#F2FAF9; --paper:#fff; --t:#0FA3A3; --td:#0A7476; --gelb:#F2B705; --kor:#FF7A59; --orange:#FF8C1A; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Verdana, Arial, Helvetica, sans-serif; line-height:1.65; font-size:17px; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
+  .head { padding:36px 0 24px; display:grid; grid-template-columns:1fr minmax(0,300px); gap:26px; align-items:center; }
+  .chip { display:inline-block; font-size:12px; font-weight:bold; letter-spacing:.08em; text-transform:uppercase; border:2px solid var(--t); color:var(--td); border-radius:999px; padding:3px 14px; background:#fff; }
+  h1 { font-family:"Arial Black","Helvetica Neue",Arial,sans-serif; font-weight:900; font-size:clamp(38px,7.5vw,68px); line-height:1.02; margin:16px 0 10px; letter-spacing:-0.02em; }
+  h1 em { font-style:normal; color:var(--t); }
+  .lead { max-width:600px; color:var(--muted); margin:0; }
+  .head svg { width:100%; height:auto; display:block; }
+  .tabbar { position:sticky; top:0; z-index:20; background:linear-gradient(var(--bg) 70%, rgba(242,250,249,0)); padding-top:10px; }
+  .tabs { display:flex; gap:6px; align-items:flex-end; margin-bottom:-2px; position:relative; z-index:2; }
+  .tab { font:inherit; font-weight:bold; font-size:16px; cursor:pointer; color:var(--ink); border:2px solid var(--ink); border-radius:16px 16px 0 0; background:var(--tint); padding:13px 20px 11px; min-height:52px; position:relative; transition:transform .15s ease; }
+  .tab:hover { transform:translateY(-3px); }
+  .tab[aria-selected=true] { background:var(--paper); border-bottom-color:var(--paper); padding-top:17px; }
+  .tab[aria-selected=true]::before { content:""; position:absolute; left:14px; right:14px; top:6px; height:5px; border-radius:3px; background:var(--c); }
+  .tab:focus-visible, .btn:focus-visible, .mchip:focus-visible, .filter:focus-visible { outline:3px solid var(--c, var(--ink)); outline-offset:3px; }
+  .t1 { --c:var(--t); --tint:#D3F0EE; }
+  .t2 { --c:var(--orange); --tint:#FFE6CC; }
+  .t3 { --c:#59C059; --tint:#DDF2DD; }
+  .t4 { --c:var(--gelb); --tint:#FFF1C2; }
+  .t5 { --c:var(--ink); --tint:#E1E8EA; }
+  .panel { background:var(--paper); border:2px solid var(--ink); border-radius:0 22px 22px 22px; padding:34px 30px 38px; margin-bottom:46px; min-height:340px; }
+  .panel[hidden] { display:none; }
+  .panel h2 { font-family:"Arial Black","Helvetica Neue",Arial,sans-serif; font-size:28px; line-height:1.15; margin:0 0 6px; }
+  .panel .intro { color:var(--muted); margin:0 0 24px; max-width:660px; }
+  .phasen { list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+  .phase { display:grid; grid-template-columns:124px 1fr; gap:20px; border:2px solid var(--ink); border-radius:18px; padding:18px 22px; }
+  .zeit { white-space:nowrap; font-family:"Arial Black",Arial,sans-serif; font-size:20px; line-height:1.1; color:var(--td); }
+  .zeit small { display:block; font-family:Verdana,Arial,sans-serif; font-weight:normal; font-size:13px; color:var(--muted); margin-top:3px; }
+  .phase h3 { margin:0 0 4px; font-size:19px; }
+  .phase p { margin:0; }
+  .kern { font-size:11px; font-weight:bold; letter-spacing:.06em; text-transform:uppercase; background:var(--td); color:#fff; border-radius:999px; padding:2px 10px; margin-left:8px; vertical-align:2px; }
+  .kern.zus { background:#fff; color:var(--muted); border:1.5px solid var(--muted); padding:0 9px; }
+  .brauchst { margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:14px; }
+  .brauchst > span { color:var(--muted); }
+  .mchip { display:inline-flex; align-items:center; min-height:40px; text-decoration:none; color:var(--ink); font-weight:bold; font-size:14px; border:2px solid var(--ink); border-radius:999px; padding:5px 14px; background:var(--paper); }
+  .mchip:hover { background:var(--ink); color:#fff; }
+  .deckbox { display:grid; grid-template-columns:minmax(0,420px) 1fr; gap:26px; align-items:center; border:2px solid var(--ink); border-radius:18px; padding:20px; background:var(--bg); }
+  .deckbox img { width:100%; height:auto; display:block; border:2px solid var(--ink); border-radius:12px; }
+  .deckbox h3 { margin:0 0 6px; font-size:22px; }
+  .deckbox p { margin:0 0 14px; color:var(--muted); }
+  .deckbox ul { margin:0 0 16px; padding-left:20px; color:var(--muted); font-size:15px; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; }
+  .filter { font:inherit; font-size:15px; font-weight:bold; cursor:pointer; border:2px solid var(--ink); background:var(--paper); border-radius:999px; padding:8px 18px; min-height:44px; color:var(--ink); }
+  .filter[aria-pressed=true] { background:var(--ink); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:22px; }
+  .card { border:2px solid var(--ink); border-radius:18px; overflow:hidden; background:var(--paper); display:flex; flex-direction:column; transition:transform .15s ease, box-shadow .15s ease; }
+  .card:hover { transform:translate(-3px,-3px); box-shadow:6px 6px 0 var(--c); }
+  .card[hidden] { display:none; }
+  .thumb { background:#E7F1F0; border-bottom:2px solid var(--ink); aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; padding:14px; }
+  .thumb img { max-width:100%; max-height:100%; display:block; border:1px solid var(--line); box-shadow:0 2px 8px rgba(0,0,0,.15); background:#fff; }
+  .card .body { padding:16px 18px 18px; display:flex; flex-direction:column; gap:4px; flex:1; }
+  .badge { align-self:flex-start; font-size:12px; font-weight:bold; color:#fff; background:var(--c); border-radius:999px; padding:2px 12px; }
+  .card h3 { margin:6px 0 0; font-size:19px; }
+  .card p { margin:0; font-size:15px; color:var(--muted); line-height:1.5; }
+  .btns { display:flex; gap:10px; margin-top:auto; padding-top:14px; flex-wrap:wrap; }
+  .btn { text-decoration:none; font-weight:bold; font-size:15px; color:#fff; background:var(--ink); border:2px solid var(--ink); border-radius:12px; padding:10px 18px; min-height:46px; display:inline-flex; align-items:center; }
+  .btn.ghost { background:var(--paper); color:var(--ink); }
+  .btn.tuerkis { background:var(--td); border-color:var(--td); }
+  .btn:hover { transform:translateY(-2px); }
+  .uwrap { display:grid; grid-template-columns:minmax(0,250px) 1fr; gap:28px; align-items:start; }
+  .uwrap .qr { border:2px solid var(--ink); border-radius:18px; padding:14px; text-align:center; background:#fff; }
+  .uwrap .qr img { width:100%; height:auto; display:block; }
+  .uwrap .qr span { display:block; font-size:13px; color:var(--muted); margin-top:6px; word-break:break-all; }
+  .themen { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:0 0 20px; }
+  .thema { border:2px solid var(--ink); border-radius:16px; padding:12px 16px; background:#F4FBF4; }
+  .thema:nth-child(2) { background:#FFF4E6; } .thema:nth-child(3) { background:#EEF6FF; } .thema:nth-child(4) { background:#FFF0EA; }
+  .thema b { display:block; }
+  .thema span { font-size:14px; color:var(--muted); }
+  .hinweise { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-top:28px; }
+  .hint { border:2px solid var(--ink); border-radius:18px; padding:18px 22px; }
+  .hint h3 { margin:0 0 6px; font-size:17px; }
+  .hint ul { margin:0; padding-left:20px; }
+  .hint li { margin-bottom:6px; }
+  footer { color:var(--muted); font-size:13px; padding:0 0 46px; max-width:760px; }
+  @media (max-width:760px) {
+    body { font-size:16px; }
+    .head { grid-template-columns:1fr; }
+    .head svg { max-width:300px; }
+    .tabs { overflow-x:auto; }
+    .tab { padding:12px 10px 10px; font-size:14px; flex:1 0 auto; }
+    .panel { padding:24px 16px 30px; border-radius:0 18px 18px 18px; }
+    .phase { grid-template-columns:1fr; gap:6px; }
+    .deckbox, .uwrap { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    .tab, .card, .btn { transition:none; }
+    .tab:hover, .btn:hover, .card:hover { transform:none; }
+  }
+</style>
+<style>button.btn { font:inherit; font-weight:bold; font-size:15px; cursor:pointer; }</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <span class="chip">Informatik · Netzwerke mit Filius</span>
+      <h1>Wer findet <em>die Seite?</em></h1>
+      <p class="lead">IP-Adresse, DNS-Server und Webserver: erst verstehen, dann im Rollenspiel erleben, dann in Filius selbst bauen. Ablauf, Präsentation, Material und Lösungen liegen auf dieser einen Seite.</p>
+    </div>
+    <svg viewBox="0 0 520 420" role="img" aria-label="Ein Laptop fragt einen DNS-Server und holt die Webseite vom Webserver">
+      <g stroke="#17303A" stroke-width="4" fill="none" stroke-linecap="round"><path d="M130 300 L260 220"/><path d="M260 220 L400 120"/><path d="M260 220 L420 320"/></g>
+      <g transform="translate(20,260) scale(1.25)"><rect x="18" y="6" width="84" height="56" rx="6" fill="#fff" stroke="#17303A" stroke-width="4"/><rect x="26" y="14" width="68" height="40" rx="3" fill="#BFE9E4"/><path d="M6 70 H114 L104 84 H16 Z" fill="#D4DEE2" stroke="#17303A" stroke-width="4" stroke-linejoin="round"/></g>
+      <g transform="translate(200,198) scale(.86)"><rect x="3" y="3" width="134" height="44" rx="8" fill="#2F4A55" stroke="#17303A" stroke-width="4"/><g fill="#9EE6DD"><rect x="16" y="20" width="14" height="12" rx="2"/><rect x="36" y="20" width="14" height="12" rx="2"/><rect x="56" y="20" width="14" height="12" rx="2"/><rect x="76" y="20" width="14" height="12" rx="2"/><rect x="96" y="20" width="14" height="12" rx="2"/></g></g>
+      <g transform="translate(350,40) scale(1.18)"><path d="M55 14 C40 4 20 4 6 10 V82 C20 76 40 76 55 86 Z" fill="#FFF6D6" stroke="#17303A" stroke-width="4"/><path d="M55 14 C70 4 90 4 104 10 V82 C90 76 70 76 55 86 Z" fill="#FFF6D6" stroke="#17303A" stroke-width="4"/></g>
+      <g transform="translate(380,250) scale(1.07)"><rect x="6" y="4" width="68" height="102" rx="8" fill="#fff" stroke="#17303A" stroke-width="4"/><g fill="#2E9E5B"><circle cx="20" cy="21" r="5"/><circle cx="20" cy="55" r="5"/><circle cx="20" cy="89" r="5"/></g><g stroke="#17303A" stroke-width="3"><line x1="6" y1="38" x2="74" y2="38"/><line x1="6" y1="72" x2="74" y2="72"/></g></g>
+      <circle cx="90" cy="230" r="34" fill="#FFD45C" stroke="#17303A" stroke-width="4"/><text x="90" y="244" text-anchor="middle" font-family="Arial Black, Arial" font-size="40" fill="#17303A">?</text>
+    </svg>
+  </header>
+
+  <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="Bereiche">
+      <button class="tab t1" role="tab" id="tab-ablauf" aria-controls="ablauf" aria-selected="true">Ablauf</button>
+      <button class="tab t2" role="tab" id="tab-praesentation" aria-controls="praesentation" aria-selected="false">Präsentation</button>
+      <button class="tab t3" role="tab" id="tab-material" aria-controls="material" aria-selected="false">Material</button>
+      <button class="tab t5" role="tab" id="tab-lehrkraft" aria-controls="lehrkraft" aria-selected="false">Lehrkraft</button>
+    </div>
+  </div>
+
+  <section class="panel" id="ablauf" role="tabpanel" aria-labelledby="tab-ablauf">
+    <h2>Der Ablauf in 90 Minuten</h2>
+    <p class="intro">Von oben nach unten durchgehen. Bei jeder Phase steht, was du brauchst. Die Präsentation öffnet direkt an der richtigen Folie. Für zwei Einzelstunden: Schnitt nach Arbeitsblatt 2.</p>
+    <ol class="phasen">
+        <li class="phase">
+          <div class="zeit">0 bis 5<small>Min.</small></div>
+          <div><h3>Einstieg: 0,3 Sekunden <span class="kern">Kern</span></h3><p>Was passiert, wenn du www.instagram.com eintippst? Vermutungen sammeln. Rückblick: drei Rechner am Switch.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="praesentation.html#2" target="_blank" rel="noopener">Präsentation, Folie 2</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">5 bis 20<small>Min.</small></div>
+          <div><h3>Die IP-Adresse <span class="kern">Kern</span></h3><p>Straße und Hausnummer, Adresse einfärben, Rätsel „Gleiches Netz?“, Fehler-Detektiv wie in der Probe.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="praesentation.html#3" target="_blank" rel="noopener">Präsentation, Folie 3</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">20 bis 30<small>Min.</small></div>
+          <div><h3>Arbeitsblatt 1 <span class="kern">Kern</span></h3><p>Einzelarbeit, dann mit dem Nachbarn vergleichen. Timer auf der Folie.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="praesentation.html#7" target="_blank" rel="noopener">Präsentation, Folie 7</a><a class="mchip" href="material/ab-ip.pdf" target="_blank" rel="noopener">Arbeitsblatt 1: IP-Adresse</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">30 bis 45<small>Min.</small></div>
+          <div><h3>DNS-Rollenspiel <span class="kern">Kern</span></h3><p>Vier Rollen, drei Runden: Normalfall, DNS fällt aus, falscher Eintrag. Die anderen beobachten.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="praesentation.html#8" target="_blank" rel="noopener">Präsentation, Folie 8</a><a class="mchip" href="material/rollenspiel.pdf" target="_blank" rel="noopener">Karten Rollenspiel</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">45 bis 52<small>Min.</small></div>
+          <div><h3>Arbeitsblatt 2 <span class="kern">Kern</span></h3><p>Partnerarbeit. Wer fertig ist, startet Mission 1 in Filius.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="praesentation.html#12" target="_blank" rel="noopener">Präsentation, Folie 12</a><a class="mchip" href="material/ab-dns.pdf" target="_blank" rel="noopener">Arbeitsblatt 2: DNS und Webserver</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">52 bis 82<small>Min.</small></div>
+          <div><h3>Filius-Missionen <span class="kern">Kern</span></h3><p>Mission 2 gemeinsam am Beamer, dann DNS-Server, eigene Webseite, Bonus-Seite.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="praesentation.html#13" target="_blank" rel="noopener">Präsentation, Folie 13</a><a class="mchip" href="material/filius-missionen.pdf" target="_blank" rel="noopener">Filius-Missionen</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">82 bis 88<small>Min.</small></div>
+          <div><h3>Sicherung <span class="kern">Kern</span></h3><p>Hefteintrag in OneNote als Ausdruck einfügen, Filius-Datei speichern.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="praesentation.html#17" target="_blank" rel="noopener">Präsentation, Folie 17</a><a class="mchip" href="material/hefteintrag.pdf" target="_blank" rel="noopener">Hefteintrag</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">88 bis 90<small>Min.</small></div>
+          <div><h3>Exit: Fit für die Probe? <span class="kern zus">Wenn Zeit</span></h3><p>Drei Fragen mit Daumenprobe.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="praesentation.html#18" target="_blank" rel="noopener">Präsentation, Folie 18</a></div></div>
+        </li>
+    </ol>
+  </section>
+
+  <section class="panel" id="praesentation" role="tabpanel" aria-labelledby="tab-praesentation" hidden>
+    <h2>Präsentation</h2>
+    <p class="intro">18 Folien zum Antippen, am Beamer oder am iPad. Mit Timer auf den Arbeitsfolien und einer HTML-Werkstatt, in der die Webseite sofort mitwächst.</p>
+    <div class="deckbox">
+      <img src="material/vorschau/praesentation.jpg" alt="Titelfolie der Präsentation">
+      <div>
+        <h3>Wer findet die Seite?</h3>
+        <ul>
+          <li>IP-Adresse als Straße und Hausnummer, Adresse zum Einfärben</li>
+          <li>Rätsel „Gleiches Netz?“ und Fehler-Detektiv wie in der Probe</li>
+          <li>DNS-Rollenspiel mit Schritt-für-Schritt-Animation</li>
+          <li>Filius-Missionen, HTML-Werkstatt, Hefteintrag, Exit-Fragen</li>
+        </ul>
+        <p>Pfeiltasten oder Wischen zum Blättern. N zeigt die Notizen, F schaltet Vollbild.</p>
+        <div class="btns" style="padding-top:0">
+          <a class="btn tuerkis" href="praesentation.html" target="_blank" rel="noopener">Präsentation starten</a>
+          <a class="btn ghost" href="material/praesentation.pdf" download>Reserve-PDF</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="material" role="tabpanel" aria-labelledby="tab-material" hidden>
+    <h2>Material</h2>
+    <p class="intro">Alles als PDF. In OneNote: Einfügen, Datei, <b>Ausdruck</b> wählen (nicht Anlage). Mit „Ansehen“ öffnet sich das PDF im Browser.</p>
+    <div class="filters" role="group" aria-label="Filter">
+      <button class="filter" aria-pressed="true" data-filter="alle">Alles</button>
+      <button class="filter" aria-pressed="false" data-filter="Arbeitsblätter">Arbeitsblätter</button>
+      <button class="filter" aria-pressed="false" data-filter="Filius">Filius</button>
+      <button class="filter" aria-pressed="false" data-filter="Hefteintrag">Hefteintrag</button>
+    </div>
+    <div class="grid" id="cards">
+      <article class="card" data-gruppe="Arbeitsblätter" style="--c:var(--t)">
+        <div class="thumb"><img src="material/vorschau/ab-ip.jpg" alt="Vorschau Arbeitsblatt 1: IP-Adresse" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 2 Seiten</span>
+          <h3>Arbeitsblatt 1: IP-Adresse</h3>
+          <p>Netzteil, Geräteteil, Fehler-Detektiv</p>
+          <div class="btns">
+            <a class="btn" href="material/ab-ip.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/ab-ip.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-gruppe="Arbeitsblätter" style="--c:var(--t)">
+        <div class="thumb"><img src="material/vorschau/ab-dns.jpg" alt="Vorschau Arbeitsblatt 2: DNS und Webserver" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 2 Seiten</span>
+          <h3>Arbeitsblatt 2: DNS und Webserver</h3>
+          <p>Reihenfolge, Bild beschriften, Telefonbuch</p>
+          <div class="btns">
+            <a class="btn" href="material/ab-dns.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/ab-dns.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-gruppe="Filius" style="--c:var(--t)">
+        <div class="thumb"><img src="material/vorschau/filius-missionen.jpg" alt="Vorschau Filius-Missionen" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 3 Seiten</span>
+          <h3>Filius-Missionen</h3>
+          <p>Netz, Webserver, DNS, eigene Webseite</p>
+          <div class="btns">
+            <a class="btn" href="material/filius-missionen.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/filius-missionen.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-gruppe="Hefteintrag" style="--c:var(--t)">
+        <div class="thumb"><img src="material/vorschau/hefteintrag.jpg" alt="Vorschau Hefteintrag" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 1 Seite</span>
+          <h3>Hefteintrag</h3>
+          <p>Lückentext für OneNote</p>
+          <div class="btns">
+            <a class="btn" href="material/hefteintrag.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/hefteintrag.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" id="lehrkraft" role="tabpanel" aria-labelledby="tab-lehrkraft" hidden>
+    <h2>Für dich als Lehrkraft</h2>
+    <p class="intro">Verlaufsplan, Karten fürs Rollenspiel, alle Lösungen und die Präsentation als Reserve.</p>
+    <div class="uwrap" style="margin-bottom:28px">
+      <div class="qr"><img src="qr-klasse.png" alt="QR-Code zum Material für die Klasse"><span>fhe86.github.io/netzwerke-ip-dns/#material</span></div>
+      <div>
+        <h3 style="margin:0 0 6px; font-size:20px">Link für die Klasse</h3>
+        <p style="margin:0 0 14px; color:var(--muted)">Der QR-Code öffnet direkt den Reiter Material mit Arbeitsblättern, Missionskarte und Hefteintrag.</p>
+        <div class="btns" style="padding-top:0">
+          <button class="btn tuerkis" id="kopieren" data-url="https://fhe86.github.io/netzwerke-ip-dns/#material" type="button">Link kopieren</button>
+          <a class="btn ghost" href="qr-klasse.png" download>QR-Code laden</a>
+        </div>
+        <p id="kopiert" style="margin:10px 0 0; color:var(--td); font-weight:bold" hidden>Kopiert.</p>
+      </div>
+    </div>
+    <div class="grid">
+      <article class="card" data-gruppe="Lehrkraft" style="--c:var(--ink)">
+        <div class="thumb"><img src="material/vorschau/lehrkraft.jpg" alt="Vorschau Verlaufsplan und Hinweise" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 2 Seiten</span>
+          <h3>Verlaufsplan und Hinweise</h3>
+          <p>Ablauf 90 Min., Regie Rollenspiel, Bezug zur Probe</p>
+          <div class="btns">
+            <a class="btn" href="material/lehrkraft.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/lehrkraft.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-gruppe="Lehrkraft" style="--c:var(--ink)">
+        <div class="thumb"><img src="material/vorschau/rollenspiel.jpg" alt="Vorschau Karten DNS-Rollenspiel" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 6 Seiten</span>
+          <h3>Karten DNS-Rollenspiel</h3>
+          <p>Rollen, Schilder, Telefonbücher, Webseiten, Beobachtungszettel</p>
+          <div class="btns">
+            <a class="btn" href="material/rollenspiel.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/rollenspiel.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-gruppe="Lehrkraft" style="--c:var(--ink)">
+        <div class="thumb"><img src="material/vorschau/ab-ip-loesung.jpg" alt="Vorschau Lösung Arbeitsblatt 1" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 2 Seiten</span>
+          <h3>Lösung Arbeitsblatt 1</h3>
+          <p>Alle Antworten in Blau</p>
+          <div class="btns">
+            <a class="btn" href="material/ab-ip-loesung.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/ab-ip-loesung.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-gruppe="Lehrkraft" style="--c:var(--ink)">
+        <div class="thumb"><img src="material/vorschau/ab-dns-loesung.jpg" alt="Vorschau Lösung Arbeitsblatt 2" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 2 Seiten</span>
+          <h3>Lösung Arbeitsblatt 2</h3>
+          <p>Alle Antworten in Blau</p>
+          <div class="btns">
+            <a class="btn" href="material/ab-dns-loesung.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/ab-dns-loesung.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-gruppe="Lehrkraft" style="--c:var(--ink)">
+        <div class="thumb"><img src="material/vorschau/hefteintrag-loesung.jpg" alt="Vorschau Lösung Hefteintrag" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 1 Seite</span>
+          <h3>Lösung Hefteintrag</h3>
+          <p>Lücken ausgefüllt</p>
+          <div class="btns">
+            <a class="btn" href="material/hefteintrag-loesung.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/hefteintrag-loesung.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+      <article class="card" data-gruppe="Lehrkraft" style="--c:var(--ink)">
+        <div class="thumb"><img src="material/vorschau/praesentation.jpg" alt="Vorschau Präsentation als PDF" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">16:9, 18 Folien</span>
+          <h3>Präsentation als PDF</h3>
+          <p>Reserve, falls die Seite nicht lädt</p>
+          <div class="btns">
+            <a class="btn" href="material/praesentation.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/praesentation.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="hinweise">
+      <div class="hint"><h3>Vorbereitung</h3><ul>
+        <li>Rollenspiel-Karten drucken, Schilder lochen, zwei Umschläge füllen.</li>
+        <li>Filius auf den Rechnern testen, alte Datei mit drei Rechnern bereithalten.</li>
+        <li>Blätter in OneNote verteilen.</li>
+      </ul></div>
+      <div class="hint"><h3>Typische Fehler</h3><ul>
+        <li>Beim Fehler-Detektiv die Hausnummer statt des Netzes ändern.</li>
+        <li>Denken, der DNS-Server liefere die Seite.</li>
+        <li>Filius: Webserver nicht gestartet, DNS-Eintrag beim Browser-Rechner vergessen.</li>
+      </ul></div>
+      <div class="hint"><h3>Zeit knapp?</h3><ul>
+        <li>Rätsel auf Folie 5 nur zur Hälfte.</li>
+        <li>AB 2 Aufgabe 3 bis 5 als Hausaufgabe.</li>
+        <li>Bonus-Mission weglassen.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <footer>Aufbauend auf Fabis Info-Blättern „IP-Adresse“ und „DNS- und Webserver“ sowie dem Filius-Skript von MrComputerraum. Netzteil-Regel an Filius angepasst (Netzmaske 255.255.255.0). Filius ist eine freie Lernsoftware von Stefan Freischlad.</footer>
+</div>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var ids = ['ablauf', 'praesentation', 'material', 'lehrkraft'];
+  function show(id, push) {
+    if (ids.indexOf(id) === -1) { id = 'ablauf'; }
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.id === 'tab-' + id)); });
+    ids.forEach(function (i) { document.getElementById(i).hidden = (i !== id); });
+    if (push) { try { history.replaceState(null, '', '#' + id); } catch (e) { /* ohne Adresszeile weiter */ } }
+  }
+  tabs.forEach(function (t, idx) {
+    t.addEventListener('click', function () { show(t.id.replace('tab-', ''), true); });
+    t.addEventListener('keydown', function (e) {
+      var next = null;
+      if (e.key === 'ArrowRight') { next = tabs[(idx + 1) % tabs.length]; }
+      if (e.key === 'ArrowLeft') { next = tabs[(idx + tabs.length - 1) % tabs.length]; }
+      if (next) { next.focus(); show(next.id.replace('tab-', ''), true); e.preventDefault(); }
+    });
+  });
+  show(location.hash.replace('#', ''), false);
+  window.addEventListener('hashchange', function () { show(location.hash.replace('#', ''), false); });
+  var filters = document.querySelectorAll('.filter'), cards = document.querySelectorAll('#cards .card');
+  filters.forEach(function (f) {
+    f.addEventListener('click', function () {
+      filters.forEach(function (o) { o.setAttribute('aria-pressed', String(o === f)); });
+      var w = f.getAttribute('data-filter');
+      cards.forEach(function (c) { c.hidden = !(w === 'alle' || c.getAttribute('data-gruppe') === w); });
+    });
+  });
+  var k = document.getElementById('kopieren');
+  k.addEventListener('click', function () {
+    var u = k.getAttribute('data-url');
+    function ok() { document.getElementById('kopiert').hidden = false; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(u).then(ok, function () { window.prompt('Link kopieren:', u); }); }
+    else { window.prompt('Link kopieren:', u); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer findet die Seite? Präsentation</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root { --t:#0FA3A3; --td:#0A7476; --tint:#DDF4F2; --bg:#F2FAF9; --ink:#17303A; --muted:#5A6B72; --gelb:#FFD45C; --kor:#FF7A59; --gruen:#2E9E5B; --rot:#D64545; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; }
+body { background:#E3EFEE; color:var(--ink); font-family:Verdana, Arial, Helvetica, sans-serif; display:flex; flex-direction:column; overflow:hidden; }
+button { font:inherit; }
+
+/* Kopfleiste */
+.bar { flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:8px 14px; background:#fff; border-bottom:2px solid var(--ink); font-size:14px; flex-wrap:wrap; }
+.bar .nr { font-weight:bold; min-width:62px; }
+.bar .phase { color:var(--td); font-weight:bold; flex:1; min-width:120px; }
+.bar button, .bar a { border:2px solid var(--ink); background:#fff; color:var(--ink); border-radius:10px; padding:6px 12px; min-height:40px; cursor:pointer; font-weight:bold; text-decoration:none; display:inline-flex; align-items:center; }
+.bar button:hover, .bar a:hover { background:var(--tint); }
+.bar .uhr { font-variant-numeric:tabular-nums; min-width:96px; justify-content:center; }
+.bar .uhr.laeuft { background:var(--t); color:#fff; border-color:var(--td); }
+
+/* Bühne */
+.buehne { flex:1 1 auto; position:relative; overflow:hidden; }
+.deck { position:absolute; left:50%; top:50%; width:1280px; height:720px; transform-origin:center center; }
+.slide { position:absolute; inset:0; background:var(--bg); border:2px solid var(--ink); border-radius:22px; padding:44px 60px 40px; display:none; overflow:hidden; font-size:25px; line-height:1.45; }
+.slide.aktiv { display:block; }
+.slide h2 { font-family:"Arial Black", "Helvetica Neue", Arial, sans-serif; font-size:44px; line-height:1.1; margin:0 0 18px; letter-spacing:-.01em; }
+.kicker { display:inline-block; font-size:15px; font-weight:bold; letter-spacing:.09em; text-transform:uppercase; color:var(--td); border:2px solid var(--t); background:#fff; border-radius:999px; padding:3px 14px; margin-bottom:14px; }
+.slide p { margin:0 0 14px; }
+.muted { color:var(--muted); }
+.zwei { display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:center; }
+.drei { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+.karte { background:#fff; border:2px solid var(--ink); border-radius:18px; padding:18px 22px; }
+.merke { background:#FFF6D6; border:2px solid #E2B93B; border-radius:16px; padding:14px 22px; }
+.tipp { font-size:19px; color:var(--muted); }
+.gross { font-size:34px; font-weight:bold; }
+.pill { display:inline-block; border-radius:999px; padding:2px 14px; font-weight:bold; font-size:.85em; }
+.pill.w { background:#D9F2E2; color:#1D6E3E; } .pill.f { background:#FBE0E0; color:#9E2B2B; }
+.knopf { border:2px solid var(--ink); background:var(--t); color:#fff; border-radius:14px; padding:10px 22px; min-height:52px; font-weight:bold; cursor:pointer; font-size:22px; }
+.knopf.hell { background:#fff; color:var(--ink); }
+.knopf:active { transform:translateY(2px); }
+.aufdecken { cursor:pointer; }
+.verdeckt { display:inline-block; min-width:120px; text-align:center; background:var(--tint); border:2px dashed var(--t); border-radius:12px; padding:2px 14px; color:var(--td); font-weight:bold; cursor:pointer; }
+.verdeckt.offen { border-style:solid; background:#fff; color:var(--ink); }
+.sb.klick { cursor:pointer; transition:transform .1s, filter .1s; }
+.sb.klick:hover { filter:brightness(1.07); }
+.sb.klick:active { transform:scale(.97); }
+.sb.an { outline:4px solid var(--gelb); outline-offset:3px; }
+
+.need-hinweis { display:none; }
+.notes { display:none; }
+.notizen { position:absolute; right:14px; bottom:14px; width:min(520px, 90%); max-height:70%; overflow:auto; background:#fff; border:2px solid var(--ink); border-radius:16px; padding:14px 18px; font-size:15px; line-height:1.5; box-shadow:0 10px 30px rgba(0,0,0,.2); z-index:5; }
+.notizen[hidden] { display:none; }
+.notizen h3 { margin:0 0 6px; font-size:15px; color:var(--td); }
+
+/* Leiste unter den Folien */
+.leiste { flex:0 0 auto; background:#fff; border-top:2px solid var(--ink); padding:8px 14px; display:flex; gap:10px; align-items:center; overflow-x:auto; min-height:64px; font-size:14px; }
+.leiste .lab { color:var(--muted); white-space:nowrap; }
+.leiste .leer { color:var(--muted); }
+.mat { display:flex; align-items:center; gap:8px; border:2px solid var(--ink); border-radius:12px; padding:4px 8px 4px 4px; background:#fff; white-space:nowrap; }
+.mat img { height:44px; width:auto; border:1px solid #ccc; border-radius:4px; background:#fff; }
+.mat b { font-size:14px; }
+.mat a { color:var(--td); font-weight:bold; text-decoration:none; padding:6px 6px; border-radius:8px; }
+.mat a:hover { background:var(--tint); }
+.nav { position:absolute; top:50%; transform:translateY(-50%); width:52px; height:80px; border:2px solid var(--ink); background:rgba(255,255,255,.85); border-radius:14px; font-size:30px; cursor:pointer; z-index:4; }
+.nav.l { left:8px; } .nav.r { right:8px; }
+
+@media (max-width:700px) { .bar { font-size:12px; } .bar .phase { display:none; } .nav { width:40px; height:64px; } }
+@media (prefers-reduced-motion:reduce) { .muenze.dreht, .blink { animation:none; } }
+
+@page { size:338.7mm 190.5mm; margin:0; }
+@media print {
+  html, body { height:auto; overflow:visible; background:#fff; display:block; }
+  .bar, .leiste, .nav, .notizen { display:none !important; }
+  .buehne { overflow:visible; }
+  .deck { position:static; transform:none !important; width:1280px; height:auto; }
+  .slide { display:block !important; position:relative; width:1280px; height:720px; break-after:page; page-break-after:always; border-radius:0; border:0; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+
+/* Titelfolie */
+.titel { display:grid; grid-template-columns:1.05fr .95fr; gap:30px; align-items:center; height:100%; }
+.titel h1 { font-family:"Arial Black", "Helvetica Neue", Arial, sans-serif; font-size:74px; line-height:1.0; margin:6px 0 18px; letter-spacing:-.02em; }
+.titel h1 em { font-style:normal; color:var(--t); }
+.slide svg { display:block; max-width:100%; height:auto; }
+.mono { font-family:"Courier New", Courier, monospace; font-weight:bold; }
+
+/* IP-Adresse zum Einfärben */
+.ipgross { font-family:"Courier New", Courier, monospace; font-weight:bold; font-size:76px; letter-spacing:.02em; text-align:center; margin:10px 0 6px; }
+.ipgross span { border-radius:14px; padding:0 8px; transition:background .25s, color .25s; }
+.ipgross.netz .n { background:#CDEFEA; color:#0A7476; }
+.ipgross.geraet .g { background:#FFE3B0; color:#8A4B00; }
+.ipleg { display:flex; justify-content:center; gap:16px; margin:16px 0; }
+.tag-n, .tag-g { display:inline-block; border-radius:10px; padding:2px 12px; font-weight:bold; }
+.tag-n { background:#CDEFEA; color:#0A7476; } .tag-g { background:#FFE3B0; color:#8A4B00; }
+
+/* Gleiches Netz? */
+.paare { display:grid; grid-template-columns:1fr 1fr; gap:14px 26px; }
+.paar { background:#fff; border:2px solid var(--ink); border-radius:16px; padding:10px 16px; display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:center; }
+.paar .adr { font-family:"Courier New", Courier, monospace; font-weight:bold; font-size:24px; line-height:1.25; }
+.paar .wahl { display:flex; gap:8px; }
+.paar .wahl button { border:2px solid var(--ink); background:#fff; border-radius:10px; min-width:64px; min-height:46px; font-weight:bold; font-size:18px; cursor:pointer; }
+.paar .fb { grid-column:1 / -1; font-size:18px; line-height:1.35; min-height:0; }
+.paar.ok { border-color:var(--gruen); background:#EFFAF3; }
+.paar.falsch { border-color:var(--rot); background:#FDF0F0; }
+
+/* Netzplan-Bausteine */
+.plan text { font-family:"Courier New", Courier, monospace; font-weight:bold; paint-order:stroke; stroke:#F2FAF9; stroke-width:6px; stroke-linejoin:round; }
+.plan .lbl { font-family:Verdana, Arial, sans-serif; font-weight:bold; }
+
+/* DNS-Schritte */
+.schritt { opacity:.14; transition:opacity .35s; }
+.schritt.an { opacity:1; }
+.schrittliste { list-style:none; margin:0; padding:0; counter-reset:s; }
+.schrittliste li { counter-increment:s; display:flex; gap:12px; align-items:flex-start; margin:0 0 12px; opacity:.25; transition:opacity .35s; font-size:22px; line-height:1.35; }
+.schrittliste li.an { opacity:1; }
+.schrittliste li::before { content:counter(s); flex:0 0 38px; height:38px; border-radius:50%; background:var(--t); color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; }
+
+/* Rollen */
+.rollen { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.rolle { background:#fff; border:2px solid var(--ink); border-radius:18px; padding:14px 16px; font-size:19px; line-height:1.4; }
+.rolle h3 { margin:6px 0 4px; font-size:22px; }
+.rolle .schild { display:inline-block; font-family:"Courier New", Courier, monospace; font-weight:bold; font-size:17px; background:var(--tint); border:2px solid var(--t); border-radius:8px; padding:0 8px; }
+.rolle svg { height:84px; width:auto; }
+.runden { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.runde { background:#fff; border:2px solid var(--ink); border-radius:18px; padding:16px 20px; font-size:21px; line-height:1.4; }
+.runde h3 { margin:0 0 8px; font-size:24px; }
+.runde .nr { display:inline-flex; width:40px; height:40px; border-radius:50%; background:var(--kor); color:#fff; align-items:center; justify-content:center; font-weight:bold; margin-right:8px; }
+
+/* Arbeitsauftrag mit Timer */
+.auftrag { display:grid; grid-template-columns:1fr 300px; gap:30px; align-items:start; }
+.sozial { display:inline-flex; align-items:center; gap:10px; background:#fff; border:2px solid var(--ink); border-radius:999px; padding:4px 16px; font-weight:bold; font-size:20px; margin-bottom:14px; }
+.timer { background:#fff; border:2px solid var(--ink); border-radius:20px; padding:18px; text-align:center; }
+.timer .anz { font-family:"Arial Black", Arial, sans-serif; font-size:72px; font-variant-numeric:tabular-nums; line-height:1.1; color:var(--td); }
+.timer .anz.ende { color:var(--rot); animation:blink .6s ease 3; }
+.timer .tk { display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap; }
+.timer .tk button { border:2px solid var(--ink); background:#fff; border-radius:12px; min-height:46px; padding:4px 14px; font-weight:bold; font-size:18px; cursor:pointer; }
+.timer .tk button.start { background:var(--t); color:#fff; border-color:var(--td); }
+.dann { margin-top:16px; background:#FFF6D6; border:2px solid #E2B93B; border-radius:16px; padding:12px 18px; font-size:20px; }
+.dann b { display:block; }
+.schritte { margin:0; padding-left:30px; font-size:22px; line-height:1.45; }
+.schritte li { margin-bottom:8px; }
+
+/* Missionen */
+.missionen { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+.mission { background:#fff; border:2px solid var(--ink); border-radius:18px; padding:14px; font-size:18px; line-height:1.35; }
+.mission b { display:block; font-size:15px; letter-spacing:.07em; text-transform:uppercase; color:var(--td); }
+.mission h3 { margin:4px 0 6px; font-size:21px; line-height:1.2; }
+.mission.bonus { border-style:dashed; background:#FFFBEF; }
+
+/* HTML-Werkstatt */
+.werkstatt { display:grid; grid-template-columns:1fr 1fr; gap:20px; height:440px; }
+.werkstatt textarea { width:100%; height:100%; resize:none; font-family:"Courier New", Courier, monospace; font-size:18px; line-height:1.4; border:2px solid var(--ink); border-radius:14px; padding:12px; background:#1E2A30; color:#E8F6F4; }
+.werkstatt .vorschau { border:2px solid var(--ink); border-radius:14px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+.werkstatt .adresse { background:#E9EEF2; border-bottom:2px solid var(--ink); padding:6px 12px; font-family:"Courier New", monospace; font-weight:bold; font-size:17px; }
+.werkstatt iframe { flex:1; border:0; width:100%; background:#fff; }
+.code { font-family:"Courier New", Courier, monospace; font-weight:bold; background:#fff; border:2px solid var(--ink); border-radius:8px; padding:0 8px; }
+
+/* Lückentext Hefteintrag-Vorschau */
+.heft { background:#fff; border:2px solid var(--ink); border-radius:18px; padding:18px 24px; font-size:21px; line-height:1.55; }
+.heft h3 { margin:0 0 6px; color:var(--td); font-size:22px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pc" viewBox="0 0 120 90">
+      <rect x="18" y="6" width="84" height="56" rx="6" fill="#fff" stroke="#17303A" stroke-width="4"/>
+      <rect x="26" y="14" width="68" height="40" rx="3" fill="#BFE9E4"/>
+      <path d="M6 70 H114 L104 84 H16 Z" fill="#D4DEE2" stroke="#17303A" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sw" viewBox="0 0 140 50">
+      <rect x="3" y="3" width="134" height="44" rx="8" fill="#2F4A55" stroke="#17303A" stroke-width="4"/>
+      <g fill="#9EE6DD"><rect x="16" y="20" width="14" height="12" rx="2"/><rect x="36" y="20" width="14" height="12" rx="2"/><rect x="56" y="20" width="14" height="12" rx="2"/><rect x="76" y="20" width="14" height="12" rx="2"/><rect x="96" y="20" width="14" height="12" rx="2"/></g>
+      <circle cx="122" cy="26" r="5" fill="#FFD45C"/>
+    </symbol>
+    <symbol id="srv" viewBox="0 0 80 110">
+      <rect x="6" y="4" width="68" height="102" rx="8" fill="#fff" stroke="#17303A" stroke-width="4"/>
+      <g stroke="#17303A" stroke-width="3"><line x1="6" y1="38" x2="74" y2="38"/><line x1="6" y1="72" x2="74" y2="72"/></g>
+      <g fill="#2E9E5B"><circle cx="20" cy="21" r="5"/><circle cx="20" cy="55" r="5"/><circle cx="20" cy="89" r="5"/></g>
+      <g stroke="#9AA8AE" stroke-width="4" stroke-linecap="round"><line x1="34" y1="21" x2="62" y2="21"/><line x1="34" y1="55" x2="62" y2="55"/><line x1="34" y1="89" x2="62" y2="89"/></g>
+    </symbol>
+    <symbol id="buch" viewBox="0 0 110 90">
+      <path d="M55 14 C40 4 20 4 6 10 V82 C20 76 40 76 55 86 Z" fill="#FFF6D6" stroke="#17303A" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M55 14 C70 4 90 4 104 10 V82 C90 76 70 76 55 86 Z" fill="#FFF6D6" stroke="#17303A" stroke-width="4" stroke-linejoin="round"/>
+      <g stroke="#B58A1B" stroke-width="3" stroke-linecap="round"><line x1="16" y1="26" x2="45" y2="24"/><line x1="16" y1="38" x2="45" y2="36"/><line x1="16" y1="50" x2="45" y2="48"/><line x1="65" y1="24" x2="94" y2="26"/><line x1="65" y1="36" x2="94" y2="38"/><line x1="65" y1="48" x2="94" y2="50"/></g>
+    </symbol>
+    <symbol id="haus" viewBox="0 0 80 80">
+      <path d="M8 38 L40 10 L72 38" fill="#FF9F80" stroke="#17303A" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="14" y="36" width="52" height="40" fill="#fff" stroke="#17303A" stroke-width="4"/>
+      <rect x="33" y="52" width="14" height="24" fill="#FFD45C" stroke="#17303A" stroke-width="3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="bar">
+  <span class="nr" id="nr">1 / 18</span>
+  <span class="phase" id="phase"></span>
+  <button class="uhr" id="uhr" title="Stundenuhr starten oder anhalten">Uhr 00:00</button>
+  <button id="btnNotiz" title="Notizen ein- oder ausblenden (Taste N)">Notizen</button>
+  <button id="btnVoll" title="Vollbild (Taste F)">Vollbild</button>
+  <a href="./#lehrkraft" title="Zurück zur Stundenseite">Stundenseite</a>
+</div>
+
+<div class="buehne" id="buehne">
+  <button class="nav l" id="zurueck" aria-label="Vorherige Folie">&#8249;</button>
+  <button class="nav r" id="vor" aria-label="Nächste Folie">&#8250;</button>
+  <div class="deck" id="deck">
+
+  <!-- 1 Titel -->
+  <section class="slide" data-phase="Start" data-need="lehrkraft,deckpdf">
+    <div class="titel">
+      <div>
+        <span class="kicker">Informatik · Netzwerke mit Filius</span>
+        <h1>Wer findet <em>die Seite?</em></h1>
+        <p class="gross" style="font-weight:normal">IP-Adresse, DNS-Server, Webserver</p>
+        <p class="muted" style="font-size:21px">Erst verstehen, dann spielen, dann in Filius selbst bauen.</p>
+      </div>
+      <svg class="plan" viewBox="0 0 520 420" role="img" aria-label="Ein Laptop fragt einen DNS-Server und holt dann die Webseite vom Webserver">
+        <g stroke="#17303A" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M130 300 L260 220"/><path d="M260 220 L400 120"/><path d="M260 220 L420 320"/>
+        </g>
+        <use href="#pc" x="20" y="260" width="150" height="112"/>
+        <use href="#sw" x="200" y="198" width="120" height="44"/>
+        <use href="#buch" x="350" y="40" width="130" height="106"/>
+        <use href="#srv" x="380" y="250" width="86" height="118"/>
+        <text x="95" y="400" text-anchor="middle" font-size="22" fill="#17303A">.10</text>
+        <text x="415" y="30" text-anchor="middle" font-size="22" fill="#17303A">DNS .12</text>
+        <text x="423" y="400" text-anchor="middle" font-size="22" fill="#17303A">Web .11</text>
+        <circle cx="90" cy="230" r="34" fill="#FFD45C" stroke="#17303A" stroke-width="4"/>
+        <text x="90" y="244" text-anchor="middle" font-size="40" fill="#17303A">?</text>
+      </svg>
+    </div>
+    <aside class="notes">Unten in der Leiste: Lehrerseite mit Ablauf und Lösungen, dazu die Präsentation als Reserve-PDF. Pfeiltasten oder Wischen zum Blättern, N blendet Notizen ein, F schaltet Vollbild. Die Stundenuhr oben starten, wenn es losgeht. Die Stunde ist für 90 Minuten geplant, Teile mit "Wenn Zeit" auf der Lehrerseite können wegfallen.</aside>
+  </section>
+
+  <!-- 2 Einstieg -->
+  <section class="slide" data-phase="Einstieg · 5 Min.">
+    <span class="kicker">Einstieg</span>
+    <h2>0,3 Sekunden. Was passiert da?</h2>
+    <div class="zwei" style="grid-template-columns:1.1fr .9fr; align-items:start">
+      <div>
+        <p>Du tippst <span class="code">www.instagram.com</span> ein und drückst Enter. Kurz danach ist die Seite da.</p>
+        <div class="frage"><b>Murmelrunde mit deinem Nachbarn (1 Minute):</b><br>Woher weiß dein Handy, <i>wo</i> die Seite liegt?</div>
+        <p style="margin-top:22px"><b>Heute in drei Schritten:</b></p>
+        <ol class="schritte">
+          <li><b>IP-Adresse:</b> Jedes Gerät hat eine Adresse.</li>
+          <li><b>DNS-Server:</b> Das Telefonbuch des Internets, wir spielen es nach.</li>
+          <li><b>Filius:</b> Webserver und DNS selbst einrichten, Webseite verändern.</li>
+        </ol>
+      </div>
+      <div class="karte" style="text-align:center">
+        <p class="tipp" style="margin:0 0 6px">Letzte Stunde in Filius</p>
+        <svg class="plan" viewBox="0 0 420 300" role="img" aria-label="Drei Rechner an einem Switch">
+          <g stroke="#17303A" stroke-width="4"><line x1="80" y1="90" x2="210" y2="170"/><line x1="340" y1="90" x2="210" y2="170"/><line x1="210" y1="250" x2="210" y2="170"/></g>
+          <use href="#pc" x="20" y="20" width="120" height="90"/>
+          <use href="#pc" x="280" y="20" width="120" height="90"/>
+          <use href="#pc" x="150" y="200" width="120" height="90"/>
+          <use href="#sw" x="150" y="150" width="120" height="43"/>
+        </svg>
+        <p class="tipp" style="margin:6px 0 0">Drei Rechner an einem Switch, getestet mit <b>ping</b>.</p>
+      </div>
+    </div>
+    <aside class="notes">Vermutungen nur sammeln, nicht auflösen. Typische Antworten: "Google weiß das", "über WLAN", "über eine Nummer". Die Frage kommt beim DNS-Rollenspiel wieder. Rechts kurz erinnern: Letzte Stunde drei Rechner mit Switch verbunden und mit ping getestet. Darauf bauen wir heute auf.</aside>
+  </section>
+
+  <!-- 3 IP = Adresse -->
+  <section class="slide" data-phase="IP-Adresse · 15 Min.">
+    <span class="kicker">1 · IP-Adresse</span>
+    <h2>Jedes Gerät hat eine Adresse</h2>
+    <div class="zwei" style="grid-template-columns:1.15fr .85fr">
+      <svg class="plan" viewBox="0 0 640 420" role="img" aria-label="Zwei Straßen mit Häusern. Straße 192.168.0 mit den Häusern 10, 11, 12, Straße 192.168.1 mit den Häusern 10 und 11">
+        <rect x="10" y="120" width="620" height="46" rx="8" fill="#CDEFEA" stroke="#17303A" stroke-width="3"/>
+        <text x="24" y="152" font-size="24" fill="#0A7476">Straße 192.168.0</text>
+        <use href="#haus" x="250" y="30" width="96" height="96"/><use href="#haus" x="370" y="30" width="96" height="96"/><use href="#haus" x="490" y="30" width="96" height="96"/>
+        <g font-size="26" fill="#8A4B00" text-anchor="middle"><text x="298" y="22">.10</text><text x="418" y="22">.11</text><text x="538" y="22">.12</text></g>
+        <rect x="10" y="330" width="620" height="46" rx="8" fill="#CDEFEA" stroke="#17303A" stroke-width="3"/>
+        <text x="24" y="362" font-size="24" fill="#0A7476">Straße 192.168.1</text>
+        <use href="#haus" x="370" y="240" width="96" height="96"/><use href="#haus" x="490" y="240" width="96" height="96"/>
+        <g font-size="26" fill="#8A4B00" text-anchor="middle"><text x="418" y="232">.10</text><text x="538" y="232">.11</text></g>
+      </svg>
+      <div>
+        <p>Eine <b>IP-Adresse</b> funktioniert wie eine Wohnadresse:</p>
+        <p><span class="tag-n">Netzteil</span> = die <b>Straße</b>.<br>Alle Geräte im selben Netz wohnen in derselben Straße.</p>
+        <p><span class="tag-g">Geräteteil</span> = die <b>Hausnummer</b>.<br>Sie zeigt, welches Gerät gemeint ist.</p>
+        <p class="tipp">Hausnummer 10 gibt es zweimal. Kein Problem, die Straßen sind verschieden. In <i>einer</i> Straße darf jede Nummer aber nur einmal vorkommen.</p>
+      </div>
+    </div>
+    <aside class="notes">Der Vergleich mit der Wohnadresse kommt so auch im Leistungsnachweis (Aufgabe 3d). Wichtig: Der Postbote (die Daten) findet nur ans Ziel, wenn Straße und Hausnummer stimmen. Frage an die Klasse: Was passiert, wenn zwei Häuser in derselben Straße die gleiche Nummer haben? (Post kommt beim falschen an.)</aside>
+  </section>
+
+  <!-- 4 Aufbau -->
+  <section class="slide" data-phase="IP-Adresse · 15 Min.">
+    <span class="kicker">1 · IP-Adresse</span>
+    <h2>So ist eine IP-Adresse gebaut</h2>
+    <div class="ipgross" id="ipgross"><span class="n">192.168.0</span>.<span class="g">10</span></div>
+    <div class="ipleg">
+      <button class="knopf hell" data-ip="netz">Netzteil zeigen</button>
+      <button class="knopf hell" data-ip="geraet">Geräteteil zeigen</button>
+    </div>
+    <div class="drei">
+      <div class="karte"><b>4 Zahlen</b><br>getrennt durch Punkte. Jede Zahl liegt zwischen <b>0 und 255</b>.</div>
+      <div class="karte"><span class="tag-n">Netzteil</span><br>Die <b>ersten drei</b> Zahlen. Gleich bei allen Geräten im selben Netz.</div>
+      <div class="karte"><span class="tag-g">Geräteteil</span><br>Die <b>letzte</b> Zahl. Im Netz <b>einmalig</b>.</div>
+    </div>
+    <p class="tipp" style="margin-top:16px">In Filius steht bei jedem Rechner „Netzmaske 255.255.255.0“. Das bedeutet genau das: Die ersten drei Zahlen sind das Netz, die letzte ist das Gerät.</p>
+    <aside class="notes">Knöpfe antippen, die Teile werden eingefärbt. Achtung, auf dem alten Info-Blatt stand "192.168 ist der Netzteil". In Filius gilt mit der Netzmaske 255.255.255.0: drei Zahlen Netz, eine Zahl Gerät. Das neue Arbeitsblatt ist entsprechend korrigiert. Für Interessierte: Die Geräteteile 0 und 255 werden nicht an Rechner vergeben. Am Ende gibt es noch IPv6 (lange Adressen mit Doppelpunkten), das reicht als Randbemerkung.</aside>
+  </section>
+
+  <!-- 5 Gleiches Netz? -->
+  <section class="slide" data-phase="IP-Adresse · 15 Min.">
+    <span class="kicker">1 · IP-Adresse · Rätsel</span>
+    <h2>Gleiches Netz? Tippe Ja oder Nein.</h2>
+    <div class="paare">
+      <div class="paar" data-l="ja" data-w="Die ersten drei Zahlen sind gleich: 192.168.0">
+        <div class="adr">192.168.0.10<br>192.168.0.25</div><div class="wahl"><button>Ja</button><button>Nein</button></div><div class="fb"></div></div>
+      <div class="paar" data-l="nein" data-w="Die dritte Zahl ist anders: 0 und 1. Zwei verschiedene Straßen.">
+        <div class="adr">192.168.0.10<br>192.168.1.10</div><div class="wahl"><button>Ja</button><button>Nein</button></div><div class="fb"></div></div>
+      <div class="paar" data-l="ja" data-w="Netzteil 10.0.5 ist gleich, nur die Geräte sind verschieden.">
+        <div class="adr">10.0.5.3<br>10.0.5.200</div><div class="wahl"><button>Ja</button><button>Nein</button></div><div class="fb"></div></div>
+      <div class="paar" data-l="nein" data-w="Vorsicht: 3 und 30 sind verschieden. Andere Straße.">
+        <div class="adr">172.16.3.7<br>172.16.30.7</div><div class="wahl"><button>Ja</button><button>Nein</button></div><div class="fb"></div></div>
+      <div class="paar" data-l="ja" data-w="Gleiches Netz, aber auch gleiches Gerät! Zwei Rechner mit derselben Adresse stören sich.">
+        <div class="adr">192.168.2.5<br>192.168.2.5</div><div class="wahl"><button>Ja</button><button>Nein</button></div><div class="fb"></div></div>
+      <div class="paar" data-l="nein" data-w="Schon die erste Zahl ist anders: 10 und 11.">
+        <div class="adr">10.1.1.1<br>11.1.1.1</div><div class="wahl"><button>Ja</button><button>Nein</button></div><div class="fb"></div></div>
+    </div>
+    <aside class="notes">Die Klasse stimmt per Handzeichen ab, dann antippen. Paar 5 ist die Falle: gleiches Netz, aber doppelte Adresse. Dann kann keiner der beiden sicher erreicht werden.</aside>
+  </section>
+
+  <!-- 6 Fehler-Detektiv -->
+  <section class="slide" data-phase="IP-Adresse · 15 Min.">
+    <span class="kicker">1 · IP-Adresse · Fehler-Detektiv</span>
+    <h2>Warum klappt der ping nicht?</h2>
+    <div class="zwei" style="grid-template-columns:1fr 1fr; align-items:start">
+      <svg class="plan" viewBox="0 0 520 380" role="img" aria-label="Drei Rechner an einem Switch mit den Adressen 192.168.5.20, 192.168.5.21 und 192.168.6.22">
+        <g stroke="#17303A" stroke-width="4"><line x1="100" y1="100" x2="260" y2="200"/><line x1="420" y1="100" x2="260" y2="200"/><line x1="260" y1="290" x2="260" y2="200"/></g>
+        <use href="#pc" x="30" y="20" width="140" height="105"/>
+        <use href="#pc" x="350" y="20" width="140" height="105"/>
+        <use href="#pc" x="190" y="250" width="140" height="105"/>
+        <use href="#sw" x="190" y="178" width="140" height="50"/>
+        <g font-size="22" fill="#17303A" text-anchor="middle"><text x="100" y="150">192.168.5.20</text><text x="420" y="150">192.168.5.21</text><text x="260" y="376">192.168.6.22</text></g>
+      </svg>
+      <div>
+        <p><b>a)</b> Was ist die Ursache?<br><span class="verdeckt" data-l="Der untere Rechner hat ein anderes Netz: 6 statt 5.">?</span></p>
+        <p><b>b)</b> Wie korrigierst du es?<br><span class="verdeckt" data-l="z. B. 192.168.5.22 (Netz 192.168.5, Nummer noch frei)">?</span></p>
+        <p><b>c)</b> Wie prüfst du, ob es jetzt klappt?<br><span class="verdeckt" data-l="Befehlszeile: ping 192.168.5.22, alle 4 Pakete kommen an">?</span></p>
+        <div class="merke" style="font-size:20px"><b>Falle:</b> 192.168.<b>6</b>.21 wäre falsch. Das ist die Nummer vom Nachbarn, und das Netz stimmt immer noch nicht.</div>
+      </div>
+    </div>
+    <aside class="notes">Genau so ist Aufgabe 3 im Leistungsnachweis gebaut: Ursache benennen, im Plan korrigieren, Überprüfung mit ping beschreiben. Erst Ideen sammeln, dann aufdecken.</aside>
+  </section>
+
+  <!-- 7 Arbeitsauftrag AB IP -->
+  <section class="slide" data-phase="Arbeitsblatt IP · 10 Min." data-need="ab-ip">
+    <span class="kicker">Arbeitsphase</span>
+    <h2>Arbeitsblatt „IP-Adresse“</h2>
+    <div class="auftrag">
+      <div>
+        <span class="sozial">Einzelarbeit, dann mit dem Nachbarn vergleichen</span>
+        <ol class="schritte">
+          <li>Aufgabe 1 bis 3 bearbeiten.</li>
+          <li>Mit dem Nachbarn vergleichen. Unterschiedlich? Wer hat recht und warum?</li>
+          <li>Aufgabe 4 und 5 erst danach.</li>
+        </ol>
+        <div class="dann"><b>Fertig? Dann:</b> Erfinde ein kaputtes Netz mit drei Rechnern für deinen Nachbarn. Er muss den Fehler finden.</div>
+      </div>
+      <div class="timer" data-min="10"><div class="anz">10:00</div><div class="tk"><button class="start">Start</button><button class="minus">−1</button><button class="plus">+1</button></div></div>
+    </div>
+    <aside class="notes">Das Blatt liegt unten in der Leiste als PDF für OneNote ("Ausdruck einfügen"). Häufigster Fehler bei Aufgabe 3: die Hausnummer statt des Netzes ändern. Lösung auf der Lehrerseite.</aside>
+  </section>
+
+  <!-- 8 DNS: das Problem -->
+  <section class="slide" data-phase="DNS · 15 Min.">
+    <span class="kicker">2 · DNS-Server</span>
+    <h2>Nummern merkt sich keiner</h2>
+    <div class="zwei" style="grid-template-columns:1fr 1fr">
+      <div>
+        <p>Jede Webseite liegt auf einem <b>Webserver</b> mit einer IP-Adresse. Würdest du lieber <span class="code">192.168.0.11</span> eintippen oder <span class="code">www.instagram.com</span>?</p>
+        <p>Dein Handy kennt für Freunde auch nur Namen. Die Nummer steht im <b>Kontakt</b>.</p>
+        <div class="merke"><b>Der DNS-Server</b> ist das Telefonbuch des Internets. Er übersetzt den Namen einer Seite in die IP-Adresse des Webservers.</div>
+        <p class="tipp" style="margin-top:12px">DNS heißt Domain Name System. Die Domain ist der Name, z. B. www.instagram.com.</p>
+      </div>
+      <svg class="plan" viewBox="0 0 460 380" role="img" aria-label="Telefonbuch mit Namen links und IP-Adressen rechts">
+        <g transform="translate(20,10) scale(3.82)"><path d="M55 14 C40 4 20 4 6 10 V82 C20 76 40 76 55 86 Z" fill="#FFF6D6" stroke="#17303A" stroke-width="1.2" stroke-linejoin="round"/><path d="M55 14 C70 4 90 4 104 10 V82 C90 76 70 76 55 86 Z" fill="#FFF6D6" stroke="#17303A" stroke-width="1.2" stroke-linejoin="round"/></g>
+        <g stroke="#E2C77A" stroke-width="2"><line x1="58" y1="130" x2="225" y2="128"/><line x1="58" y1="170" x2="225" y2="168"/><line x1="58" y1="210" x2="225" y2="208"/><line x1="245" y1="128" x2="410" y2="130"/><line x1="245" y1="168" x2="410" y2="170"/><line x1="245" y1="208" x2="410" y2="210"/></g>
+        <g font-size="17" fill="#17303A">
+          <text x="58" y="120">instagram</text><text x="58" y="160">google</text><text x="58" y="200">filius</text>
+          <text x="250" y="120">192.168.0.11</text><text x="250" y="160">192.168.0.13</text><text x="250" y="200">192.168.0.14</text>
+        </g>
+      </svg>
+    </div>
+    <aside class="notes">Überleitung zum Rollenspiel. Die IP-Adressen im Telefonbuch sind unsere Spiel-Adressen, keine echten. Echte Webserver haben weltweit eindeutige Adressen.</aside>
+  </section>
+
+  <!-- 9 Rollen -->
+  <section class="slide" data-phase="DNS-Rollenspiel · 15 Min." data-need="rollenspiel">
+    <span class="kicker">2 · DNS-Rollenspiel</span>
+    <h2>Vier Rollen, alle anderen beobachten</h2>
+    <div class="rollen">
+      <div class="rolle"><svg viewBox="0 0 120 90"><use href="#pc" width="120" height="90"/></svg><h3>Browser</h3><span class="schild">192.168.0.10</span><p>Hat nur einen Zettel mit dem Namen der Seite. Will die Seite haben.</p></div>
+      <div class="rolle"><svg viewBox="0 0 110 90"><use href="#buch" width="110" height="90"/></svg><h3>DNS-Server</h3><span class="schild">192.168.0.12</span><p>Hat das Telefonbuch. Sucht den Namen und nennt die IP.</p></div>
+      <div class="rolle"><svg viewBox="0 0 80 110"><use href="#srv" width="80" height="110"/></svg><h3>Webserver Instagram</h3><span class="schild">192.168.0.11</span><p>Hat einen Umschlag mit der Webseite. Gibt ihn nur, wenn man zu ihm kommt.</p></div>
+      <div class="rolle"><svg viewBox="0 0 80 110"><use href="#srv" width="80" height="110"/></svg><h3>Webserver Google</h3><span class="schild">192.168.0.13</span><p>Wie Instagram, aber mit einer anderen Seite im Umschlag.</p></div>
+    </div>
+    <p style="margin-top:16px"><b>Alle anderen:</b> Beobachtungszettel. Hakt ab, ob die vier Schritte in der richtigen Reihenfolge passieren.</p>
+    <aside class="notes">Aufstellung: Browser vorne links, DNS-Server am Pult mit Telefonbuch-Karte, die beiden Webserver hinten rechts mit IP-Schild um den Hals. Die Webserver tragen NUR die Nummer, nicht den Namen. Genau das ist der Witz: Ohne Telefonbuch weiß der Browser nicht, wer Instagram ist. Karten und Schilder liegen unten in der Leiste.</aside>
+  </section>
+
+  <!-- 10 Runde 1 Schritte -->
+  <section class="slide" data-phase="DNS-Rollenspiel · 15 Min.">
+    <span class="kicker">2 · Runde 1 · Normalfall</span>
+    <h2>Vier Schritte bis zur Seite</h2>
+    <div class="zwei" style="grid-template-columns:1.1fr .9fr; align-items:start">
+      <svg class="plan" viewBox="0 0 560 420" role="img" aria-label="Ablauf: Browser fragt DNS-Server, bekommt IP, fragt Webserver, bekommt Seite">
+        <defs><marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#17303A"/></marker></defs>
+        <use href="#pc" x="10" y="160" width="150" height="112"/>
+        <text x="85" y="300" text-anchor="middle" font-size="20" class="lbl">Browser</text>
+        <use href="#buch" x="390" y="20" width="140" height="114"/>
+        <text x="460" y="156" text-anchor="middle" font-size="20" class="lbl">DNS-Server</text>
+        <use href="#srv" x="420" y="260" width="90" height="124"/>
+        <text x="465" y="410" text-anchor="middle" font-size="20" class="lbl">Webserver .11</text>
+        <g class="schritt" data-s="1"><path d="M160 170 L380 70" stroke="#0FA3A3" stroke-width="6" marker-end="url(#pf)"/><circle cx="250" cy="110" r="20" fill="#0FA3A3"/><text x="250" y="118" text-anchor="middle" font-size="22" fill="#fff">1</text></g>
+        <g class="schritt" data-s="2"><path d="M385 110 L175 210" stroke="#FF7A59" stroke-width="6" marker-end="url(#pf)"/><circle cx="300" cy="170" r="20" fill="#FF7A59"/><text x="300" y="178" text-anchor="middle" font-size="22" fill="#fff">2</text></g>
+        <g class="schritt" data-s="3"><path d="M165 250 L410 300" stroke="#0FA3A3" stroke-width="6" marker-end="url(#pf)"/><circle cx="280" cy="258" r="20" fill="#0FA3A3"/><text x="280" y="266" text-anchor="middle" font-size="22" fill="#fff">3</text></g>
+        <g class="schritt" data-s="4"><path d="M410 340 L170 290" stroke="#FF7A59" stroke-width="6" marker-end="url(#pf)"/><circle cx="300" cy="335" r="20" fill="#FF7A59"/><text x="300" y="343" text-anchor="middle" font-size="22" fill="#fff">4</text></g>
+      </svg>
+      <div>
+        <ol class="schrittliste" id="schrittliste">
+          <li>Browser fragt den DNS-Server: „Welche IP hat www.instagram.com?“</li>
+          <li>DNS-Server sucht im Telefonbuch und antwortet: „192.168.0.11“.</li>
+          <li>Browser geht zum Webserver mit 192.168.0.11 und fragt nach der Seite.</li>
+          <li>Webserver schickt die Webseite. Der Browser zeigt sie an.</li>
+        </ol>
+        <button class="knopf" id="naechsterSchritt">Nächster Schritt</button>
+      </div>
+    </div>
+    <aside class="notes">Erst spielen lassen, dann hier zur Kontrolle Schritt für Schritt aufdecken. Die Beobachter vergleichen mit ihrem Zettel. Wichtig: Der DNS-Server liefert NICHT die Seite, nur die Nummer. Die Seite kommt immer vom Webserver.</aside>
+  </section>
+
+  <!-- 11 Runde 2 und 3 -->
+  <section class="slide" data-phase="DNS-Rollenspiel · 15 Min.">
+    <span class="kicker">2 · Runden 2 und 3 · Störung</span>
+    <h2>Was passiert, wenn …</h2>
+    <div class="runden">
+      <div class="runde"><h3><span class="nr">2</span>DNS ist krank</h3><p>Der DNS-Server setzt sich hin und antwortet nicht mehr.</p><p>Was passiert?<br><span class="verdeckt" data-l="Browser kennt nur den Namen, findet keinen Server. Fehlermeldung.">?</span></p></div>
+      <div class="runde"><h3><span class="nr">3</span>Falscher Eintrag</h3><p>Im Telefonbuch steht bei Instagram die 192.168.0.<b>13</b>.</p><p>Was passiert?<br><span class="verdeckt" data-l="Browser landet bei Google und bekommt die falsche Seite.">?</span></p></div>
+      <div class="runde"><h3><span class="nr">?</span>Profi-Frage</h3><p>Der Browser kennt die IP schon. Braucht er den DNS-Server dann?</p><p><span class="verdeckt" data-l="Nein. Mit der IP geht er direkt zum Webserver.">?</span></p></div>
+    </div>
+    <div class="merke" style="margin-top:20px">Ohne DNS-Server müsstest du dir für jede Webseite die IP-Adresse merken.</div>
+    <aside class="notes">Runde 2: Der DNS-Schüler bekommt die Karte "Server ausgefallen". Runde 3: Telefonbuch-Karte "Runde 3" mit dem falschen Eintrag austauschen, ohne es dem Browser zu sagen. Danach jeweils die Beobachter fragen. Profi-Frage leitet zu Filius über: Dort rufen wir die Seite erst über die IP auf, dann über den Namen.</aside>
+  </section>
+
+  <!-- 12 Arbeitsauftrag AB DNS -->
+  <section class="slide" data-phase="Arbeitsblatt DNS · 7 Min." data-need="ab-dns">
+    <span class="kicker">Arbeitsphase</span>
+    <h2>Arbeitsblatt „DNS und Webserver“</h2>
+    <div class="auftrag">
+      <div>
+        <span class="sozial">Partnerarbeit</span>
+        <ol class="schritte">
+          <li>Aufgabe 1 und 2: Was ihr gerade gespielt habt, ins Bild übertragen.</li>
+          <li>Aufgabe 3 und 4 zusammen lösen.</li>
+          <li>Aufgabe 5 schreibt jeder selbst.</li>
+        </ol>
+        <div class="dann"><b>Fertig? Dann:</b> Filius schon öffnen und drei Rechner mit Switch aufbauen (Mission 1).</div>
+      </div>
+      <div class="timer" data-min="7"><div class="anz">07:00</div><div class="tk"><button class="start">Start</button><button class="minus">−1</button><button class="plus">+1</button></div></div>
+    </div>
+    <aside class="notes">Wer schnell ist, startet direkt mit Mission 1 in Filius. So entsteht kein Leerlauf.</aside>
+  </section>
+
+  <!-- 13 Filius Missionen -->
+  <section class="slide" data-phase="Filius · 30 Min." data-need="filius">
+    <span class="kicker">3 · Filius</span>
+    <h2>Eure Missionen in Filius</h2>
+    <div class="missionen">
+      <div class="mission"><b>Mission 1</b><h3>Netz bauen</h3>3 Rechner und ein Switch. IP .10, .11, .12. Mit ping testen.</div>
+      <div class="mission"><b>Mission 2</b><h3>Webserver</h3>Auf .11 den Webserver starten. Auf .10 im Browser die IP eingeben.</div>
+      <div class="mission"><b>Mission 3</b><h3>DNS-Server</h3>Auf .12 www.filius.de eintragen. Bei allen Rechnern den DNS eintragen.</div>
+      <div class="mission"><b>Mission 4</b><h3>Webseite ändern</h3>index.html im Texteditor verändern: Farbe, Überschrift, eigener Text.</div>
+      <div class="mission bonus"><b>Bonus</b><h3>Zweite Seite</h3>kontakt.html anlegen und verlinken.</div>
+    </div>
+    <div class="zwei" style="margin-top:20px; grid-template-columns:1fr 1fr; gap:20px">
+      <div class="karte"><span class="sozial" style="margin:0 0 8px">Partnerarbeit, Rollen wechseln</span><br>Einer klickt, einer liest die Anleitung vor. Nach jeder Mission tauschen.</div>
+      <div class="merke"><b>Speichern nicht vergessen!</b><br>Datei, Speichern unter: <span class="code">Name1-Name2-Netz.fls</span></div>
+    </div>
+    <aside class="notes">Die Missionskarte liegt unten in der Leiste. Mission 1 kennen alle aus der letzten Stunde. Mission 2 machen wir zusammen am Beamer (nächste Folie), dann arbeiten die Paare selbst weiter.</aside>
+  </section>
+
+  <!-- 14 Gemeinsam: Webserver -->
+  <section class="slide" data-phase="Filius · 30 Min." data-need="filius">
+    <span class="kicker">3 · Gemeinsam am Beamer</span>
+    <h2>Mission 2: Webserver einrichten</h2>
+    <div class="zwei" style="grid-template-columns:1fr 1fr; align-items:start">
+      <div class="karte">
+        <h3 style="margin:0 0 6px">Rechner 192.168.0.11</h3>
+        <ol class="schritte" style="font-size:20px">
+          <li>Aktionsmodus (grünes Dreieck), Rechner anklicken.</li>
+          <li>Software-Installation: <b>Webserver</b> und <b>Texteditor</b> installieren.</li>
+          <li>Webserver öffnen und <b>Starten</b> klicken.</li>
+        </ol>
+      </div>
+      <div class="karte">
+        <h3 style="margin:0 0 6px">Rechner 192.168.0.10</h3>
+        <ol class="schritte" style="font-size:20px">
+          <li>Rechner anklicken, Software-Installation: <b>Webbrowser</b>.</li>
+          <li>Webbrowser öffnen.</li>
+          <li>In die Adresszeile <span class="code">http://192.168.0.11</span> eintippen.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="merke" style="margin-top:18px">Seite erscheint? Dann habt ihr Schritt 3 und 4 aus dem Rollenspiel nachgebaut. Den DNS-Server braucht ihr erst, wenn ihr den <b>Namen</b> eintippen wollt.</div>
+    <aside class="notes">Am Beamer vormachen, die Klasse baut parallel mit. Typische Fehler: Webserver installiert, aber nicht gestartet. Installation nicht mit "Änderungen übernehmen" bestätigt. Tippfehler in der IP. Wer Software sucht: Sie wird im Aktionsmodus installiert, die IP-Adressen im Entwurfsmodus (Hammer-Symbol).</aside>
+  </section>
+
+  <!-- 15 HTML-Werkstatt -->
+  <section class="slide" data-phase="Filius · 30 Min." data-need="filius">
+    <span class="kicker">3 · Mission 4 · Webseite verändern</span>
+    <h2>Was du änderst, siehst du sofort</h2>
+    <div class="werkstatt">
+      <textarea id="htmlcode" spellcheck="false" aria-label="HTML-Code der Webseite">&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Startseite&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body bgcolor="aqua"&gt;
+    &lt;h1&gt;Willkommen bei Klasse 8!&lt;/h1&gt;
+    &lt;p&gt;Diese Seite liegt auf unserem Webserver.&lt;/p&gt;
+    &lt;p&gt;&lt;a href="kontakt.html"&gt;Kontaktseite&lt;/a&gt;&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</textarea>
+      <div class="vorschau"><div class="adresse">http://www.filius.de</div><iframe id="htmlvorschau" sandbox="" title="Vorschau der Webseite"></iframe></div>
+    </div>
+    <p class="tipp" style="margin-top:10px">Probiere: <span class="code">aqua</span> durch <span class="code">yellow</span> ersetzen · <span class="code">h1</span> durch <span class="code">h2</span> · einen eigenen Satz in <span class="code">&lt;p&gt; … &lt;/p&gt;</span></p>
+    <aside class="notes">Links tippen, rechts erscheint die Seite sofort. Am Beamer zwei, drei Änderungen live machen und die Klasse raten lassen, was passiert. Merksatz: Jedes Element fängt mit &lt;…&gt; an und hört mit &lt;/…&gt; auf. In Filius genauso: Texteditor auf dem Webserver-Rechner, Datei webserver/index.html öffnen, ändern, speichern, im Browser neu laden.</aside>
+  </section>
+
+  <!-- 16 DNS in Filius -->
+  <section class="slide" data-phase="Filius · 30 Min." data-need="filius">
+    <span class="kicker">3 · Mission 3 · DNS in Filius</span>
+    <h2>Den Namen statt der Nummer eintippen</h2>
+    <div class="zwei" style="grid-template-columns:1fr 1fr; align-items:start">
+      <div class="karte">
+        <h3 style="margin:0 0 6px">Rechner 192.168.0.12</h3>
+        <ol class="schritte" style="font-size:20px">
+          <li>Aktionsmodus: <b>DNS-Server</b> installieren und öffnen.</li>
+          <li>Domainname <span class="code">www.filius.de</span>, IP-Adresse <span class="code">192.168.0.11</span>.</li>
+          <li><b>Hinzufügen</b>, dann <b>Starten</b>.</li>
+        </ol>
+      </div>
+      <div class="karte">
+        <h3 style="margin:0 0 6px">Bei allen Rechnern</h3>
+        <ol class="schritte" style="font-size:20px">
+          <li>Entwurfsmodus (Hammer), Rechner anklicken.</li>
+          <li>Bei <b>Domain Name Server</b> die <span class="code">192.168.0.12</span> eintragen.</li>
+          <li>Im Browser <span class="code">http://www.filius.de</span> eintippen.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="merke" style="margin-top:18px">Jeder Rechner muss wissen, <b>wo</b> sein Telefonbuch steht. Darum braucht jeder die IP des DNS-Servers.</div>
+    <aside class="notes">Häufigster Fehler: Der DNS-Eintrag fehlt beim Browser-Rechner. Dann erscheint keine Seite, obwohl der DNS-Server läuft. Genau das ist Runde 2 aus dem Rollenspiel. Wer fertig ist: Mission 4 und Bonus.</aside>
+  </section>
+
+  <!-- 17 Sicherung -->
+  <section class="slide" data-phase="Sicherung · 6 Min." data-need="hefteintrag">
+    <span class="kicker">Sicherung</span>
+    <h2>Hefteintrag und Filius-Datei</h2>
+    <div class="zwei" style="grid-template-columns:1.15fr .85fr; align-items:start">
+      <div class="heft">
+        <h3>Netzwerke: IP-Adresse und DNS</h3>
+        Jedes Gerät im Netz hat eine eindeutige <span class="verdeckt" data-l="IP-Adresse">?</span>. Bei 192.168.0.10 ist <span class="verdeckt" data-l="192.168.0">?</span> der Netzteil und <span class="verdeckt" data-l="10">?</span> der Geräteteil. Geräte im selben Netz haben den gleichen <span class="verdeckt" data-l="Netzteil">?</span>. Der <span class="verdeckt" data-l="DNS-Server">?</span> übersetzt Namen in IP-Adressen. Die Webseite selbst liefert der <span class="verdeckt" data-l="Webserver">?</span>.
+      </div>
+      <div>
+        <ol class="schritte">
+          <li>Hefteintrag in OneNote als <b>Ausdruck</b> einfügen und Lücken füllen.</li>
+          <li>Filius-Datei speichern: <span class="code">Name1-Name2-Netz.fls</span></li>
+          <li>Datei in den Klassenordner legen.</li>
+        </ol>
+      </div>
+    </div>
+    <aside class="notes">Lücken zuerst selbst füllen lassen, dann hier gemeinsam aufdecken. Die Filius-Dateien sind die Grundlage für die nächste Stunde (Router und zweites Netz).</aside>
+  </section>
+
+  <!-- 18 Exit -->
+  <section class="slide" data-phase="Abschluss · 4 Min.">
+    <span class="kicker">Abschluss</span>
+    <h2>Bist du fit für die Probe?</h2>
+    <div class="drei">
+      <div class="karte"><b>1.</b> Welcher Teil von 10.14.4.21 ist das Netz?<br><span class="verdeckt" data-l="10.14.4">?</span></div>
+      <div class="karte"><b>2.</b> Was macht ein DNS-Server? Ein Satz.<br><span class="verdeckt" data-l="Er übersetzt den Namen in die IP-Adresse.">?</span></div>
+      <div class="karte"><b>3.</b> Mit welchem Befehl prüfst du eine Verbindung?<br><span class="verdeckt" data-l="ping + IP-Adresse">?</span></div>
+    </div>
+    <div class="merke" style="margin-top:24px"><b>In der Probe kommt dran:</b> Netzarten, Netzwerkkomponenten, Fehler in einem Netz finden und korrigieren, IP-Adresse erklären, DNS und Webserver.</div>
+    <aside class="notes">Daumen hoch, Daumen zur Seite, Daumen runter nach jeder Frage. Wer bei 1 unsicher ist: Arbeitsblatt IP-Adresse Aufgabe 2 und 3 noch einmal zu Hause.</aside>
+  </section>
+
+  </div>
+  <div class="notizen" id="notizen" hidden><h3>Notizen zur Folie</h3><div id="notiztext"></div></div>
+</div>
+
+<div class="leiste" id="leiste"></div>
+
+<script>
+(function () {
+  'use strict';
+  var MATERIAL = {"ab-ip": {"titel": "Arbeitsblatt 1: IP-Adresse", "href": "material/ab-ip.pdf", "bild": "material/vorschau/ab-ip.jpg", "pdf": true}, "ab-dns": {"titel": "Arbeitsblatt 2: DNS und Webserver", "href": "material/ab-dns.pdf", "bild": "material/vorschau/ab-dns.jpg", "pdf": true}, "filius-missionen": {"titel": "Filius-Missionen", "href": "material/filius-missionen.pdf", "bild": "material/vorschau/filius-missionen.jpg", "pdf": true}, "hefteintrag": {"titel": "Hefteintrag", "href": "material/hefteintrag.pdf", "bild": "material/vorschau/hefteintrag.jpg", "pdf": true}, "filius": {"titel": "Filius-Missionen", "href": "material/filius-missionen.pdf", "bild": "material/vorschau/filius-missionen.jpg", "pdf": true}, "rollenspiel": {"titel": "Karten Rollenspiel", "href": "material/rollenspiel.pdf", "bild": "material/vorschau/rollenspiel.jpg", "pdf": true}, "lehrkraft": {"titel": "Lehrerseite", "href": "./#lehrkraft", "bild": "material/vorschau/lehrkraft.jpg", "pdf": false}, "deckpdf": {"titel": "Präsentation als PDF", "href": "material/praesentation.pdf", "bild": "material/vorschau/praesentation.jpg", "pdf": true}};
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var deck = document.getElementById('deck'), buehne = document.getElementById('buehne');
+  var aktuell = 0;
+
+  function skalieren() {
+    var s = Math.min(buehne.clientWidth / 1300, buehne.clientHeight / 735);
+    deck.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', skalieren);
+
+  function leiste(slide) {
+    var el = document.getElementById('leiste');
+    var keys = (slide.getAttribute('data-need') || '').split(',').filter(Boolean);
+    if (!keys.length) { el.innerHTML = '<span class="leer">Für diese Folie brauchst du nichts extra.</span>'; return; }
+    el.innerHTML = '<span class="lab">Du brauchst jetzt:</span>';
+    keys.forEach(function (k) {
+      var m = MATERIAL[k]; if (!m) { return; }
+      var d = document.createElement('div'); d.className = 'mat';
+      var img = document.createElement('img'); img.src = m.bild; img.alt = ''; d.appendChild(img);
+      var b = document.createElement('b'); b.textContent = m.titel; d.appendChild(b);
+      var a = document.createElement('a'); a.href = m.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m.pdf ? 'Ansehen' : 'Öffnen'; d.appendChild(a);
+      if (m.pdf) { var dl = document.createElement('a'); dl.href = m.href; dl.setAttribute('download', ''); dl.textContent = 'PDF laden'; d.appendChild(dl); }
+      el.appendChild(d);
+    });
+  }
+
+  function zeige(i) {
+    aktuell = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, n) { s.classList.toggle('aktiv', n === aktuell); });
+    var s = slides[aktuell];
+    document.getElementById('nr').textContent = (aktuell + 1) + ' / ' + slides.length;
+    document.getElementById('phase').textContent = s.getAttribute('data-phase') || '';
+    var n = s.querySelector('.notes');
+    document.getElementById('notiztext').textContent = n ? n.textContent : '';
+    leiste(s);
+    try { history.replaceState(null, '', '#' + (aktuell + 1)); } catch (e) { /* ohne Adresszeile weiter */ }
+  }
+  document.getElementById('vor').addEventListener('click', function () { zeige(aktuell + 1); });
+  document.getElementById('zurueck').addEventListener('click', function () { zeige(aktuell - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) { return; }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { zeige(aktuell + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { zeige(aktuell - 1); e.preventDefault(); }
+    else if (e.key === 'n' || e.key === 'N') { notizUmschalten(); }
+    else if (e.key === 'f' || e.key === 'F') { vollbild(); }
+  });
+  var tx = null;
+  buehne.addEventListener('touchstart', function (e) { tx = e.target.tagName === 'TEXTAREA' ? null : e.touches[0].clientX; }, { passive: true });
+  buehne.addEventListener('touchend', function (e) {
+    if (tx === null) { return; }
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 70) { zeige(aktuell + (dx < 0 ? 1 : -1)); }
+  });
+
+  function notizUmschalten() { var n = document.getElementById('notizen'); n.hidden = !n.hidden; }
+  document.getElementById('btnNotiz').addEventListener('click', notizUmschalten);
+  function vollbild() {
+    var d = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (d.requestFullscreen) { d.requestFullscreen().catch(function () {}); }
+    else if (d.webkitRequestFullscreen) { d.webkitRequestFullscreen(); }
+  }
+  document.getElementById('btnVoll').addEventListener('click', vollbild);
+  document.addEventListener('fullscreenchange', function () { setTimeout(skalieren, 50); });
+
+  // Stundenuhr
+  var uhr = document.getElementById('uhr'), sek = 0, tick = null;
+  function uhrText() { var m = Math.floor(sek / 60), s = sek % 60; uhr.textContent = 'Uhr ' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  uhr.addEventListener('click', function () {
+    if (tick) { clearInterval(tick); tick = null; uhr.classList.remove('laeuft'); }
+    else { tick = setInterval(function () { sek++; uhrText(); }, 1000); uhr.classList.add('laeuft'); }
+  });
+
+  // Verdeckte Antworten
+  document.querySelectorAll('.verdeckt').forEach(function (v) {
+    v.setAttribute('role', 'button'); v.setAttribute('tabindex', '0');
+    function auf() { v.classList.toggle('offen'); v.textContent = v.classList.contains('offen') ? v.getAttribute('data-l') : '?'; }
+    v.addEventListener('click', auf);
+    v.addEventListener('keydown', function (e) { if (e.key === 'Enter') { auf(); } });
+  });
+
+  // Folie 4: IP einfärben
+  var ipg = document.getElementById('ipgross');
+  document.querySelectorAll('[data-ip]').forEach(function (b) {
+    b.addEventListener('click', function () { ipg.classList.toggle(b.getAttribute('data-ip')); });
+  });
+
+  // Folie 5: Gleiches Netz?
+  document.querySelectorAll('.paar').forEach(function (p) {
+    var fb = p.querySelector('.fb');
+    p.querySelectorAll('.wahl button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var richtig = b.textContent.toLowerCase() === p.getAttribute('data-l');
+        p.classList.toggle('ok', richtig); p.classList.toggle('falsch', !richtig);
+        fb.textContent = (richtig ? 'Richtig. ' : 'Nicht ganz. ') + p.getAttribute('data-w');
+      });
+    });
+  });
+
+  // Folie 10: DNS-Schritte
+  var schritt = 0;
+  document.getElementById('naechsterSchritt').addEventListener('click', function () {
+    schritt = schritt >= 4 ? 0 : schritt + 1;
+    document.querySelectorAll('.schritt').forEach(function (g) { g.classList.toggle('an', +g.getAttribute('data-s') <= schritt); });
+    document.querySelectorAll('#schrittliste li').forEach(function (li, i) { li.classList.toggle('an', i < schritt); });
+    this.textContent = schritt >= 4 ? 'Nochmal von vorn' : 'Nächster Schritt';
+  });
+
+  // Timer auf Arbeitsfolien
+  document.querySelectorAll('.timer').forEach(function (t) {
+    var rest = +t.getAttribute('data-min') * 60, lauf = null, anz = t.querySelector('.anz'), start = t.querySelector('.start');
+    function zeigen() { var m = Math.floor(rest / 60), s = rest % 60; anz.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; anz.classList.toggle('ende', rest === 0); }
+    start.addEventListener('click', function () {
+      if (lauf) { clearInterval(lauf); lauf = null; start.textContent = 'Weiter'; return; }
+      start.textContent = 'Pause';
+      lauf = setInterval(function () { if (rest > 0) { rest--; zeigen(); } if (rest === 0) { clearInterval(lauf); lauf = null; start.textContent = 'Start'; } }, 1000);
+    });
+    t.querySelector('.minus').addEventListener('click', function () { rest = Math.max(0, rest - 60); zeigen(); });
+    t.querySelector('.plus').addEventListener('click', function () { rest += 60; zeigen(); });
+  });
+
+  // Folie 15: HTML-Werkstatt (Vorschau ohne Skripte, sandbox)
+  var code = document.getElementById('htmlcode'), vor = document.getElementById('htmlvorschau');
+  function rendern() { vor.srcdoc = code.value; }
+  code.addEventListener('input', rendern);
+  rendern();
+
+  skalieren();
+  var start = parseInt(location.hash.replace('#', ''), 10);
+  zeige(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>
