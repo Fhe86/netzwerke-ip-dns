@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Netzwerk-Profi: Lern-App</title>
+<meta name="description" content="Netzwerke üben: Netzarten, Komponenten, IP-Adresse, ping, DNS-Server und Webserver.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0FA3A3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Netzwerk-Profi">
+<link rel="icon" href="icons/v1/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/v1/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/v1/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root { --ink:#17303A; --muted:#5A6B72; --line:#CFE0DE; --bg:#F2FAF9; --paper:#fff; --t:#0FA3A3; --td:#0A7476; --tint:#D3F0EE;
+          --gelb:#F2B705; --gelbt:#FFF1C2; --kor:#FF7A59; --gruen:#2E9E5B; --gruent:#DDF2DD; --rot:#C8463A; --rott:#FDE3DF; --lila:#6C5CE7; --lilat:#E8E5FD; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--ink); font-family:Verdana, Arial, Helvetica, sans-serif; font-size:17px; line-height:1.55;
+         padding-bottom:env(safe-area-inset-bottom); }
+  .wrap { max-width:720px; margin:0 auto; padding:0 16px 40px; }
+  h1, h2, .bold { font-family:"Arial Black","Helvetica Neue",Arial,sans-serif; font-weight:900; letter-spacing:-0.01em; }
+  header.top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:calc(14px + env(safe-area-inset-top)) 0 10px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:bold; text-decoration:none; color:var(--ink); background:none; border:0; font:inherit; cursor:pointer; padding:0; }
+  .logo svg { width:38px; height:38px; }
+  .logo span { font-family:"Arial Black",Arial,sans-serif; font-size:18px; }
+  .pill { border:2px solid var(--ink); border-radius:999px; padding:4px 12px; font-size:13px; font-weight:bold; background:var(--paper); white-space:nowrap; }
+  nav.tabs { display:flex; gap:8px; margin:6px 0 16px; }
+  nav.tabs button { flex:1; font:inherit; font-weight:bold; font-size:15px; min-height:48px; border:2px solid var(--ink); border-radius:14px; background:var(--paper); color:var(--ink); cursor:pointer; }
+  nav.tabs button[aria-pressed=true] { background:var(--ink); color:#fff; }
+  .hero { background:var(--paper); border:2px solid var(--ink); border-radius:22px; padding:20px; margin-bottom:16px; }
+  .hero h1 { font-size:clamp(28px, 8vw, 40px); line-height:1.05; margin:4px 0 8px; }
+  .hero h1 em { font-style:normal; color:var(--t); }
+  .hero p { margin:0; color:var(--muted); }
+  .auftrag { background:var(--gelbt); border:2px solid var(--ink); border-radius:18px; padding:14px 16px; margin-bottom:16px; }
+  .auftrag h2 { font-size:17px; margin:0 0 6px; }
+  .auftrag ol { margin:0; padding-left:22px; }
+  .auftrag li { margin:3px 0; }
+  .fort { height:14px; border:2px solid var(--ink); border-radius:999px; background:var(--paper); overflow:hidden; margin:10px 0 4px; }
+  .fort i { display:block; height:100%; background:var(--t); width:0; transition:width .4s ease; }
+  .stationen { display:grid; gap:12px; }
+  .station { display:grid; grid-template-columns:56px 1fr auto; gap:14px; align-items:center; text-align:left; width:100%; font:inherit; color:var(--ink);
+             background:var(--paper); border:2px solid var(--ink); border-radius:18px; padding:12px 14px; cursor:pointer; min-height:76px; transition:transform .12s ease, box-shadow .12s ease; }
+  .station:active { transform:translate(2px,2px); }
+  .station:hover { box-shadow:5px 5px 0 var(--c, var(--t)); }
+  .station .nr { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:var(--ct, var(--tint)); border:2px solid var(--ink); }
+  .station .nr svg { width:36px; height:36px; }
+  .station h3 { margin:0; font-size:17px; }
+  .station p { margin:2px 0 0; font-size:14px; color:var(--muted); }
+  .station .stand { font-size:13px; font-weight:bold; text-align:right; min-width:58px; }
+  .station .stand.fertig { color:var(--gruen); }
+  .station.probe { background:var(--lilat); }
+  .card { background:var(--paper); border:2px solid var(--ink); border-radius:22px; padding:18px; margin-bottom:14px; }
+  .kopfzeile { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .zurueck { font:inherit; font-weight:bold; border:2px solid var(--ink); border-radius:999px; background:var(--paper); min-height:44px; padding:0 16px; cursor:pointer; color:var(--ink); }
+  .kopfzeile .titel { font-family:"Arial Black",Arial,sans-serif; font-size:18px; flex:1; line-height:1.2; }
+  .lvl { display:inline-block; font-size:11px; font-weight:bold; letter-spacing:.06em; text-transform:uppercase; border-radius:999px; padding:2px 10px; margin-bottom:8px; }
+  .lvl.probe { background:var(--td); color:#fff; }
+  .lvl.plus { background:var(--kor); color:#fff; }
+  .lvl.profi { background:var(--lila); color:#fff; }
+  .frage { font-size:18px; font-weight:bold; margin:0 0 12px; line-height:1.45; }
+  .frage .mono, .mono { font-family:"Courier New", monospace; font-weight:bold; background:#EEF6F5; border-radius:6px; padding:0 5px; white-space:nowrap; }
+  .bild { display:flex; justify-content:center; margin:4px 0 14px; }
+  .bild svg { max-width:100%; height:auto; max-height:190px; }
+  .opts { display:grid; gap:10px; }
+  .opt { font:inherit; text-align:left; width:100%; min-height:54px; padding:12px 14px; border:2px solid var(--ink); border-radius:14px; background:var(--paper); color:var(--ink); cursor:pointer; line-height:1.35; }
+  .opt:active { transform:translate(1px,1px); }
+  .opt.richtig { background:var(--gruent); border-color:var(--gruen); }
+  .opt.falsch { background:var(--rott); border-color:var(--rot); }
+  .opt.gewaehlt { background:var(--tint); }
+  .opt[disabled] { cursor:default; }
+  .zweispalten { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .zweispalten .opt { font-size:15px; text-align:center; min-height:58px; display:flex; align-items:center; justify-content:center; }
+  .zweispalten .opt.fix { opacity:.5; }
+  .ip { display:flex; justify-content:center; align-items:center; gap:4px; flex-wrap:nowrap; margin:6px 0 14px; font-family:"Courier New",monospace; font-weight:bold; font-size:clamp(20px,6vw,28px); }
+  .ip button { font:inherit; min-width:58px; min-height:56px; border:2px solid var(--ink); border-radius:12px; background:var(--paper); color:var(--ink); cursor:pointer; padding:0 6px; }
+  .ip button.an { background:var(--gelbt); border-color:var(--gelb); }
+  .ip button.ok { background:var(--gruent); border-color:var(--gruen); }
+  .ip button.nein { background:var(--rott); border-color:var(--rot); }
+  .reihe { display:grid; gap:10px; }
+  .reihe .opt { display:flex; gap:12px; align-items:center; }
+  .reihe .opt b.platz { flex:0 0 34px; height:34px; border-radius:10px; border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; background:#fff; }
+  .reihe .opt.gesetzt b.platz { background:var(--t); color:#fff; border-color:var(--t); }
+  .feedback { margin-top:14px; border-radius:16px; padding:12px 14px; border:2px solid; display:none; }
+  .feedback.zeigen { display:block; }
+  .feedback.gut { background:var(--gruent); border-color:var(--gruen); }
+  .feedback.schlecht { background:var(--rott); border-color:var(--rot); }
+  .feedback b { display:block; margin-bottom:2px; }
+  .aktion { display:flex; gap:10px; margin-top:14px; }
+  .btn { font:inherit; font-weight:bold; min-height:54px; border:2px solid var(--ink); border-radius:16px; background:var(--ink); color:#fff; padding:0 20px; cursor:pointer; flex:1; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; text-align:center; }
+  .btn.hell { background:var(--paper); color:var(--ink); }
+  .btn.tuerkis { background:var(--t); border-color:var(--td); }
+  .btn[disabled] { opacity:.4; cursor:default; }
+  textarea { width:100%; min-height:120px; font:inherit; font-size:16px; border:2px solid var(--ink); border-radius:14px; padding:10px 12px; resize:vertical; }
+  .muster { display:none; margin-top:12px; }
+  .muster.zeigen { display:block; }
+  .muster .loes { background:var(--tint); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+  .check { display:flex; gap:12px; align-items:flex-start; padding:10px 12px; border:2px solid var(--line); border-radius:14px; margin-bottom:8px; cursor:pointer; }
+  .check input { width:26px; height:26px; flex:0 0 auto; margin:0; accent-color:var(--gruen); }
+  .merk { background:var(--paper); border:2px solid var(--ink); border-radius:22px; padding:18px; margin-bottom:14px; }
+  .merk h2 { font-size:20px; margin:0 0 10px; display:flex; gap:10px; align-items:center; }
+  .merk h2 svg { width:34px; height:34px; flex:0 0 auto; }
+  .merk p { margin:6px 0; }
+  .merk table { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0; table-layout:fixed; }
+  .merk td, .merk th { overflow-wrap:anywhere; hyphens:auto; }
+  .merk td svg { max-width:100%; height:auto; }
+  .merk th, .merk td { border:1.5px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  .merk th { background:var(--tint); }
+  .merksatz { background:var(--gelbt); border-left:6px solid var(--gelb); border-radius:10px; padding:8px 12px; margin-top:10px; font-weight:bold; }
+  .ipgross { font-family:"Courier New",monospace; font-weight:bold; font-size:24px; text-align:center; margin:8px 0; }
+  .ipgross .n { background:var(--tint); border-radius:8px; padding:0 4px; }
+  .ipgross .g { background:var(--gelbt); border-radius:8px; padding:0 4px; }
+  .ablauf { counter-reset:s; list-style:none; padding:0; margin:8px 0; }
+  .ablauf li { counter-increment:s; display:flex; gap:10px; margin:6px 0; }
+  .ablauf li::before { content:counter(s); flex:0 0 28px; height:28px; border-radius:50%; background:var(--t); color:#fff; font-weight:bold; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .fertigkarte { text-align:center; }
+  .fertigkarte .gross { font-family:"Arial Black",Arial,sans-serif; font-size:44px; color:var(--td); margin:6px 0; }
+  .klein { font-size:14px; color:var(--muted); }
+  .installhinweis { font-size:14px; color:var(--muted); border:2px dashed var(--line); border-radius:16px; padding:10px 14px; margin-top:16px; }
+  .versteckt { display:none !important; }
+  @keyframes wackeln { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-6px); } 75% { transform:translateX(6px); } }
+  .wackeln { animation:wackeln .25s ease 2; }
+  @keyframes rein { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  .rein { animation:rein .25s ease; }
+  @media (prefers-reduced-motion: reduce) { .wackeln, .rein { animation:none; } .fort i { transition:none; } }
+  button:focus-visible, a:focus-visible { outline:3px solid var(--t); outline-offset:3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="logo" id="home" type="button" aria-label="Zur Startseite"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="#0FA3A3"/>
+<g stroke="#fff" stroke-width="4" stroke-linecap="round"><line x1="32" y1="34" x2="16" y2="18"/><line x1="32" y1="34" x2="48" y2="18"/><line x1="32" y1="34" x2="32" y2="50"/></g>
+<rect x="21" y="29" width="22" height="10" rx="3" fill="#17303A" stroke="#fff" stroke-width="2.5"/>
+<g fill="#FFD45C" stroke="#17303A" stroke-width="2.5"><circle cx="16" cy="18" r="7"/><circle cx="48" cy="18" r="7"/><circle cx="32" cy="51" r="7"/></g></svg><span>Netzwerk-Profi</span></button>
+    <span class="pill" id="sterne">0 von 6</span>
+  </header>
+  <nav class="tabs" aria-label="Bereiche">
+    <button type="button" id="nav-lernen" aria-pressed="true">Üben</button>
+    <button type="button" id="nav-merk" aria-pressed="false">Merkblatt</button>
+  </nav>
+  <main id="app"></main>
+</div>
+
+<template id="merkblatt-tpl"><section class="hero"><span class="pill">Merkblatt</span><h1>Alles auf <em>einen Blick</em></h1>
+<p>Das brauchst du für die Probe. Lies es durch und füge das Merkblatt in OneNote ein.</p>
+<div class="aktion"><button class="btn tuerkis" id="onenote" type="button">In OneNote einfügen</button><a class="btn hell" href="merkblatt.pdf" target="_blank" rel="noopener">PDF ansehen</a></div>
+<p class="klein" id="onenote-info" style="margin-top:8px">In OneNote immer <b>„Ausdruck einfügen“</b> wählen, nicht „Anlage“.</p></section></template>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- Bilder ---------- */
+var B = {
+  router: '<svg viewBox="0 0 120 70" width="160"><rect x="10" y="28" width="100" height="30" rx="8" fill="#e8463c" stroke="#7a1d18" stroke-width="3"/><rect x="10" y="50" width="100" height="10" rx="4" fill="#c8c8c8" stroke="#555" stroke-width="2"/><g fill="#7dffa0" stroke="#1f5130" stroke-width="1"><circle cx="26" cy="40" r="3"/><circle cx="36" cy="40" r="3"/><circle cx="46" cy="40" r="3"/><circle cx="56" cy="40" r="3"/></g><path d="M98 28 V8" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M90 10 a10 10 0 0 1 16 0 M86 4 a15 15 0 0 1 24 0" fill="none" stroke="#14868f" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  sw: '<svg viewBox="0 0 120 50" width="180"><rect x="4" y="8" width="112" height="34" rx="5" fill="#5f7685" stroke="#2c3a43" stroke-width="3"/><g fill="#1d262c" stroke="#9fb3bf" stroke-width="1.2"><rect x="12" y="18" width="10" height="9"/><rect x="25" y="18" width="10" height="9"/><rect x="38" y="18" width="10" height="9"/><rect x="51" y="18" width="10" height="9"/><rect x="64" y="18" width="10" height="9"/><rect x="77" y="18" width="10" height="9"/><rect x="90" y="18" width="10" height="9"/><rect x="103" y="18" width="10" height="9"/></g><g fill="#7dffa0"><circle cx="17" cy="33" r="1.6"/><circle cx="30" cy="33" r="1.6"/><circle cx="43" cy="33" r="1.6"/><circle cx="56" cy="33" r="1.6"/><circle cx="69" cy="33" r="1.6"/><circle cx="82" cy="33" r="1.6"/><circle cx="95" cy="33" r="1.6"/><circle cx="108" cy="33" r="1.6"/></g></svg>',
+  kabel: '<svg viewBox="0 0 120 70" width="160"><path d="M8 60 C30 60 30 20 55 30 S85 55 92 36" fill="none" stroke="#2f7fd6" stroke-width="7" stroke-linecap="round"/><rect x="88" y="10" width="22" height="26" rx="3" fill="#d9eefa" stroke="#2f7fd6" stroke-width="2.5" transform="rotate(20 99 23)"/><g stroke="#c49a2c" stroke-width="1.6" transform="rotate(20 99 23)"><line x1="92" y1="11" x2="92" y2="17"/><line x1="96" y1="11" x2="96" y2="17"/><line x1="100" y1="11" x2="100" y2="17"/><line x1="104" y1="11" x2="104" y2="17"/></g></svg>',
+  ap: '<svg viewBox="0 0 120 70" width="160"><path d="M36 44 V6 M84 44 V6" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M14 46 L106 46 L98 62 L22 62 Z" fill="#f5f7f8" stroke="#6b7c84" stroke-width="3" stroke-linejoin="round"/><g fill="#2f7fd6"><circle cx="50" cy="54" r="2"/><circle cx="58" cy="54" r="2"/><circle cx="66" cy="54" r="2"/></g></svg>'
+};
+function netz(a, b, c, titel) {
+  return '<svg viewBox="0 0 520 300" width="330" role="img" aria-label="' + (titel || "Drei Rechner an einem Switch") + '">' +
+    '<g stroke="#17303A" stroke-width="4"><line x1="100" y1="80" x2="260" y2="165"/><line x1="420" y1="80" x2="260" y2="165"/><line x1="260" y1="230" x2="260" y2="165"/></g>' +
+    pc(40, 0) + pc(360, 0) + pc(200, 210) +
+    '<rect x="203" y="148" width="114" height="37" rx="8" fill="#EEF2F3" stroke="#17303A" stroke-width="4"/><g fill="#fff" stroke="#17303A" stroke-width="2"><rect x="216" y="160" width="12" height="11" rx="2"/><rect x="234" y="160" width="12" height="11" rx="2"/><rect x="252" y="160" width="12" height="11" rx="2"/><rect x="270" y="160" width="12" height="11" rx="2"/></g>' +
+    '<g font-family="Arial" font-size="24" font-weight="bold" fill="#17303A" text-anchor="middle"><text x="80" y="120">' + a + '</text><text x="440" y="120">' + b + '</text><text x="335" y="272" text-anchor="start">' + c + '</text></g></svg>';
+}
+function pc(x, y) {
+  return '<g transform="translate(' + x + ',' + y + ')"><rect x="18" y="6" width="84" height="56" rx="6" fill="#fff" stroke="#17303A" stroke-width="4"/><rect x="26" y="14" width="68" height="40" rx="3" fill="#DDF4F2"/><path d="M6 70 H114 L104 84 H16 Z" fill="#EEF2F3" stroke="#17303A" stroke-width="4" stroke-linejoin="round"/></g>';
+}
+var IC = {
+  netze: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#fff" stroke="#17303A" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="6" ry="15" fill="none" stroke="#17303A" stroke-width="2"/><path d="M5 20 H35" stroke="#17303A" stroke-width="2"/></svg>',
+  komp: '<svg viewBox="0 0 40 40"><rect x="4" y="15" width="32" height="13" rx="3" fill="#fff" stroke="#17303A" stroke-width="2.5"/><g fill="#17303A"><rect x="8" y="19" width="4" height="4"/><rect x="14" y="19" width="4" height="4"/><rect x="20" y="19" width="4" height="4"/><rect x="26" y="19" width="4" height="4"/></g><path d="M30 15 V6" stroke="#17303A" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  ip: '<svg viewBox="0 0 40 40"><path d="M6 20 L20 8 L34 20" fill="#fff" stroke="#17303A" stroke-width="2.5" stroke-linejoin="round"/><rect x="10" y="19" width="20" height="15" fill="#fff" stroke="#17303A" stroke-width="2.5"/><text x="20" y="31" font-family="Arial" font-weight="bold" font-size="10" text-anchor="middle">10</text></svg>',
+  ping: '<svg viewBox="0 0 40 40"><circle cx="17" cy="17" r="10" fill="#fff" stroke="#17303A" stroke-width="2.5"/><path d="M24 24 L34 34" stroke="#17303A" stroke-width="4" stroke-linecap="round"/><text x="17" y="21" font-family="Arial" font-weight="bold" font-size="11" text-anchor="middle">!</text></svg>',
+  dns: '<svg viewBox="0 0 40 40"><path d="M20 9 C15 5 9 5 4 7 V33 C9 31 15 31 20 35 Z" fill="#fff" stroke="#17303A" stroke-width="2.3" stroke-linejoin="round"/><path d="M20 9 C25 5 31 5 36 7 V33 C31 31 25 31 20 35 Z" fill="#fff" stroke="#17303A" stroke-width="2.3" stroke-linejoin="round"/></svg>',
+  probe: '<svg viewBox="0 0 40 40"><rect x="8" y="4" width="24" height="32" rx="3" fill="#fff" stroke="#17303A" stroke-width="2.5"/><path d="M13 14 l3 3 l6 -7 M13 26 l3 3 l6 -7" fill="none" stroke="#2E9E5B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ---------- Stationen und Aufgaben ----------
+   Typen: mc (eine Antwort), paare (zuordnen), reihe (Reihenfolge), ip (Teil der IP antippen), selbst (eigene Antwort + Musterlösung abhaken).
+   Stufen: probe = so kommt es in der Probe, plus = etwas schwerer, profi = Zusatzwissen. */
+var STATIONEN = [
+{ id:"netze", titel:"Netzarten", sub:"LAN, WLAN, MAN, WAN, GAN", ic:IC.netze, c:"#0FA3A3", ct:"#D3F0EE",
+  merk:'<p>Netzwerke unterscheidet man nach ihrer <b>Größe</b>. Merke die Reihe: Haus, Stadt, Staat, Welt.</p><table><tr><th>Kürzel</th><th>Name</th><th>Merkmal</th></tr><tr><td><b>LAN</b></td><td>Local Area Network</td><td>meist auf ein Haus oder ein Grundstück begrenzt</td></tr><tr><td><b>WLAN</b></td><td>Wireless Local Area Network</td><td>kabelloser Anteil des LAN</td></tr><tr><td><b>MAN</b></td><td>Metropolitan Area Network</td><td>Einsatz in Stadtgebieten</td></tr><tr><td><b>WAN</b></td><td>Wide Area Network</td><td>verbindet PCs eines Staates</td></tr><tr><td><b>GAN</b></td><td>Global Area Network</td><td>Spezialform des WAN, nutzt Satellitenverbindungen und Unterseekabel</td></tr></table><div class="merksatz">L wie Local: bei mir. M wie Metropole: Stadt. W wie Wide: weit. G wie Global: ganze Welt.</div>',
+  aufgaben:[
+  { t:"paare", lvl:"probe", q:"Verbinde jede Abkürzung mit ihrem Namen.", paare:[["LAN","Local Area Network"],["WLAN","Wireless Local Area Network"],["MAN","Metropolitan Area Network"],["WAN","Wide Area Network"],["GAN","Global Area Network"]], e:"Der Anfangsbuchstabe verrät den Namen: L Local, W Wide, M Metropolitan, G Global. WLAN hat ein W für Wireless davor." },
+  { t:"paare", lvl:"probe", q:"Verbinde jede Netzart mit ihrem Merkmal.", paare:[["LAN","meist ein Haus oder Grundstück"],["WLAN","kabelloser Anteil des LAN"],["MAN","Einsatz in Stadtgebieten"],["WAN","verbindet PCs eines Staates"],["GAN","Satelliten und Unterseekabel"]], e:"Von klein nach groß: Haus (LAN), Stadt (MAN), Staat (WAN), Welt (GAN). WLAN ist das LAN ohne Kabel." },
+  { t:"mc", lvl:"probe", q:"Was bedeutet das W in WLAN?", a:["Wireless, also kabellos","Wide, also weit","World, also Welt","Web"], r:0, e:"WLAN heißt Wireless Local Area Network: das lokale Netz ohne Kabel." },
+  { t:"mc", lvl:"plus", q:"Die Rechner in eurem Computerraum sind per Kabel verbunden. Welche Netzart ist das?", a:["LAN","MAN","WAN","GAN"], r:0, e:"Ein Raum oder ein Schulhaus ist ein Gebäude, also ein Local Area Network." },
+  { t:"mc", lvl:"plus", q:"Eine Stadt verbindet alle Ämter und Schulen der Stadt miteinander. Welche Netzart passt?", a:["MAN","LAN","GAN","WLAN"], r:0, e:"Stadtgebiet bedeutet Metropolitan Area Network." },
+  { t:"mc", lvl:"plus", q:"Eine Videokonferenz läuft von München nach Tokio über ein Unterseekabel. Welche Netzart?", a:["GAN","MAN","LAN","WLAN"], r:0, e:"Weltweit mit Satelliten oder Unterseekabeln: Global Area Network." },
+  { t:"mc", lvl:"plus", q:"Bringe die Netzarten von klein nach groß. Welche Reihe stimmt?", a:["LAN, MAN, WAN, GAN","MAN, LAN, GAN, WAN","LAN, WAN, MAN, GAN","GAN, WAN, MAN, LAN"], r:0, e:"Haus, Stadt, Staat, Welt: LAN, MAN, WAN, GAN." },
+  { t:"mc", lvl:"profi", q:"Dein Handy ist per Bluetooth mit deinen Kopfhörern verbunden. Das ist ein noch kleineres Netz als ein LAN. Wie heißt es wohl?", a:["PAN, Personal Area Network","GAN, Global Area Network","MAN, Metropolitan Area Network","WAN, Wide Area Network"], r:0, e:"Profi-Wissen: Netze direkt um eine Person herum heißen PAN, Personal Area Network. Das kommt nicht in der Probe." }
+]},
+{ id:"komp", titel:"Netzwerkkomponenten", sub:"Router, Switch, Kabel, Access Point", ic:IC.komp, c:"#FF8C1A", ct:"#FFE6CC",
+  merk:'<table><tr><th>Bauteil</th><th>Aufgabe</th></tr><tr><td><b>Router</b><br>' + B.router.replace('width="160"','width="90"') + '</td><td>verbindet verschiedene Netze, zum Beispiel das Heimnetz mit dem Internet</td></tr><tr><td><b>Switch</b><br>' + B.sw.replace('width="180"','width="100"') + '</td><td>verbindet mehrere Geräte im selben Netz per Kabel und schickt die Daten an das richtige Gerät</td></tr><tr><td><b>Netzwerkkabel</b> (LAN-Kabel)<br>' + B.kabel.replace('width="160"','width="80"') + '</td><td>überträgt die Daten zwischen zwei Geräten</td></tr><tr><td><b>Access Point</b><br>' + B.ap.replace('width="160"','width="90"') + '</td><td>bindet Geräte per Funk (WLAN) an das Netz an</td></tr></table><div class="merksatz">Router = Tür ins Internet. Switch = Verteiler im Haus. Kabel = Straße. Access Point = Funkmast fürs WLAN.</div>',
+  aufgaben:[
+  { t:"mc", lvl:"probe", bild:B.sw, q:"Wie heißt dieses Bauteil?", a:["Switch","Router","Access Point","Netzwerkkabel"], r:0, e:"Viele Anschlüsse in einer Reihe, keine Antenne: ein Switch." },
+  { t:"mc", lvl:"probe", bild:B.kabel, q:"Wie heißt dieses Bauteil?", a:["Netzwerkkabel (LAN-Kabel)","Ladekabel","Access Point","Switch"], r:0, e:"Der breite Stecker mit acht Kontakten gehört zum Netzwerkkabel (LAN-Kabel)." },
+  { t:"mc", lvl:"probe", bild:B.ap, q:"Wie heißt dieses Bauteil?", a:["Access Point","Switch","Netzwerkkabel","Server"], r:0, e:"Die Antennen funken das WLAN. Ein Access Point bringt Geräte ohne Kabel ins Netz." },
+  { t:"paare", lvl:"probe", q:"Verbinde jedes Bauteil mit seiner Aufgabe.", paare:[["Router","verbindet das Heimnetz mit dem Internet"],["Switch","verbindet Geräte im selben Netz per Kabel"],["Netzwerkkabel","überträgt die Daten zwischen Geräten"],["Access Point","bringt Geräte per Funk ins Netz"]], e:"Router: nach draußen. Switch: innen verteilen. Kabel: Daten transportieren. Access Point: Funk." },
+  { t:"mc", lvl:"plus", q:"Drei Rechner im Computerraum sollen per Kabel miteinander verbunden werden. Was steht in der Mitte?", a:["ein Switch","ein Access Point","ein DNS-Server","ein Webserver"], r:0, e:"Mehrere Geräte im selben Netz per Kabel: Sie hängen alle an einem Switch. So habt ihr es auch in Filius gebaut." },
+  { t:"mc", lvl:"plus", q:"Dein Tablet hat keinen Kabelanschluss, soll aber ins Schulnetz. Welches Bauteil braucht es?", a:["einen Access Point","einen Switch","ein längeres Kabel","einen Webserver"], r:0, e:"Ohne Kabel geht es nur über Funk, also über einen Access Point (WLAN)." },
+  { t:"mc", lvl:"plus", q:"Im Heimnetz funktioniert alles, aber keine Internetseite lädt. Welches Bauteil ist am ehesten kaputt?", a:["der Router","das Kabel zum Drucker","der Switch im Kinderzimmer","die Tastatur"], r:0, e:"Der Router ist die Verbindung nach draußen ins Internet. Fällt er aus, klappt das Heimnetz noch, das Internet aber nicht." },
+  { t:"mc", lvl:"profi", q:"Viele Router zu Hause haben Antennen und mehrere Kabelanschlüsse. Was steckt da drin?", a:["Router, Switch und Access Point in einem Gerät","nur ein Switch","nur ein Kabel","ein Webserver"], r:0, e:"Profi-Wissen: Ein Heimrouter ist oft drei Geräte in einem. Er verbindet mit dem Internet, verteilt per Kabel und funkt WLAN." }
+]},
+{ id:"ip", titel:"IP-Adresse", sub:"Netzteil, Geräteteil, gleiches Netz?", ic:IC.ip, c:"#59C059", ct:"#DDF2DD",
+  merk:'<p>Jedes Gerät im Netz hat eine eindeutige <b>IP-Adresse</b>. Sie besteht aus vier Zahlen von 0 bis 255.</p><div class="ipgross"><span class="n">192.168.0</span>.<span class="g">10</span></div><table><tr><th>Netzteil</th><td>die ersten drei Zahlen. Wie die <b>Straße</b>: Alle Geräte im selben Netz haben denselben Netzteil.</td></tr><tr><th>Geräteteil</th><td>die letzte Zahl. Wie die <b>Hausnummer</b>: Im selben Netz darf sie nur einmal vorkommen.</td></tr></table><p class="klein">In Filius steht dazu „Netzmaske 255.255.255.0“. Das heißt: drei Zahlen Netz, eine Zahl Gerät.</p><div class="merksatz">Gleiches Netz = gleiche erste drei Zahlen. Die letzte Zahl ist im Netz einmalig.</div>',
+  aufgaben:[
+  { t:"ip", lvl:"probe", ip:"192.168.0.25", teil:"netz", q:"Tippe alle Zahlen an, die zum <b>Netzteil</b> gehören." },
+  { t:"ip", lvl:"probe", ip:"10.0.5.3", teil:"geraet", q:"Tippe die Zahl an, die zum <b>Geräteteil</b> gehört." },
+  { t:"mc", lvl:"probe", q:'Sind <span class="mono">192.168.1.20</span> und <span class="mono">192.168.1.21</span> im selben Netz?', a:["Ja","Nein"], r:0, e:"Die ersten drei Zahlen sind gleich (192.168.1). Also gleiches Netz." },
+  { t:"mc", lvl:"probe", q:'Sind <span class="mono">10.6.3.22</span> und <span class="mono">10.60.3.22</span> im selben Netz?', a:["Ja","Nein"], r:1, e:"10.6.3 und 10.60.3 sind verschiedene Netzteile. Die gleiche letzte Zahl hilft nicht." },
+  { t:"mc", lvl:"plus", q:'Sind <span class="mono">172.16.5.9</span> und <span class="mono">172.16.50.9</span> im selben Netz?', a:["Ja","Nein"], r:1, e:"Genau hinschauen: 5 ist nicht 50. Der Netzteil ist verschieden." },
+  { t:"mc", lvl:"plus", q:'Im Netz gibt es schon <span class="mono">192.168.0.10</span>, <span class="mono">.11</span> und <span class="mono">.12</span>. Welche Adresse passt für einen neuen Rechner?', a:["192.168.0.13","192.168.0.11","192.168.1.13","192.168.0.300"], r:0, e:"Gleicher Netzteil 192.168.0 und eine freie letzte Zahl. .11 ist vergeben, 192.168.1 ist ein anderes Netz, 300 ist größer als 255." },
+  { t:"mc", lvl:"plus", q:'Warum ist <span class="mono">192.168.0.256</span> keine gültige IP-Adresse?', a:["Jede Zahl darf höchstens 255 sein.","Sie hat zu wenige Zahlen.","Die erste Zahl muss 10 sein.","Am Ende muss eine 0 stehen."], r:0, e:"Jede der vier Zahlen liegt zwischen 0 und 255." },
+  { t:"mc", lvl:"plus", q:"Was ist an einer IP-Adresse wie die Hausnummer?", a:["die letzte Zahl (Geräteteil)","die ersten drei Zahlen (Netzteil)","die Netzmaske","der Name der Webseite"], r:0, e:"Hausnummer = welches Gerät genau. Straße = welches Netz." },
+  { t:"mc", lvl:"profi", q:"In Filius steht bei jedem Rechner „Netzmaske 255.255.255.0“. Was sagt sie?", a:["Die ersten drei Zahlen sind das Netz, die letzte das Gerät.","Der Rechner hat die Adresse 255.","Der Rechner ist offline.","Es dürfen nur 3 Geräte ins Netz."], r:0, e:"Jede 255 in der Netzmaske markiert eine Zahl, die zum Netzteil gehört. Die 0 am Ende ist der Geräteteil." },
+  { t:"selbst", lvl:"probe", q:"„Eine IP-Adresse ist vergleichbar mit einer Wohnadresse.“ Erkläre den Vergleich in zwei Sätzen.", muster:"Der Netzteil (die ersten drei Zahlen) ist wie die Straße: Alle Geräte im selben Netz haben ihn gemeinsam. Der Geräteteil (die letzte Zahl) ist wie die Hausnummer: Er zeigt, welches Gerät gemeint ist, und darf nur einmal vorkommen.", krit:["Netzteil = Straße (welches Netz)","Geräteteil = Hausnummer (welches Gerät, einmalig)"] }
+]},
+{ id:"ping", titel:"Fehler-Detektiv", sub:"Filius, ping, Fehler finden", ic:IC.ping, c:"#F2B705", ct:"#FFF1C2",
+  merk:'<p><b>ping</b> prüft, ob ein anderes Gerät erreichbar ist. In Filius: Befehlszeile installieren, dann zum Beispiel <span class="mono">ping 192.168.0.11</span> eintippen. Kommen alle Pakete an, klappt die Verbindung.</p><p>Klappt der ping nicht, prüfe:</p><ol class="ablauf"><li>Stimmen die ersten drei Zahlen bei allen Geräten?</li><li>Kommt eine letzte Zahl doppelt vor?</li><li>Sind alle Kabel verbunden?</li></ol><table><tr><th>Entwurfsmodus (Hammer)</th><td>Geräte bauen, Kabel ziehen, IP-Adressen eintragen</td></tr><tr><th>Aktionsmodus (grünes Dreieck)</th><td>Software installieren und benutzen, zum Beispiel ping oder Webbrowser</td></tr></table><div class="merksatz">Erst die Adressen vergleichen, dann pingen.</div>',
+  aufgaben:[
+  { t:"mc", lvl:"probe", bild:netz("10.20.7.11","10.20.7.12","10.2.7.13"), q:"Der untere Rechner ist nicht erreichbar. Was ist die Ursache?", a:["Er ist in einem anderen Netz (10.2.7 statt 10.20.7).","Seine letzte Zahl ist zu groß.","Der Switch braucht eine IP-Adresse.","Er braucht einen Access Point."], r:0, e:"Die ersten drei Zahlen sind verschieden. Der Rechner steht in einer anderen „Straße“." },
+  { t:"mc", lvl:"probe", bild:netz("10.20.7.11","10.20.7.12","10.2.7.13"), q:"Welche neue Adresse repariert das Netz?", a:["10.20.7.13","10.2.7.14","10.20.7.11","10.20.8.13"], r:0, e:"Netzteil 10.20.7 wie die anderen, letzte Zahl frei. 10.20.7.11 ist schon vergeben." },
+  { t:"mc", lvl:"probe", q:"Wie prüfst du, ob die Verbindung jetzt funktioniert?", a:["In der Befehlszeile ping mit der IP des anderen Rechners eingeben","Den Rechner neu zeichnen","Im Webbrowser die Netzmaske eintippen","Den Switch löschen"], r:0, e:"ping an die Adresse des anderen Rechners. Kommen alle Pakete an, klappt es." },
+  { t:"mc", lvl:"plus", bild:netz("192.168.2.5","192.168.2.6","192.168.2.5"), q:"Hier stimmt etwas nicht. Was?", a:["Zwei Rechner haben dieselbe Adresse.","Ein Rechner ist in einem anderen Netz.","Die Zahlen sind größer als 255.","Es fehlt ein Router."], r:0, e:"Die letzte Zahl 5 kommt zweimal vor. Im selben Netz muss jede Hausnummer einmalig sein." },
+  { t:"mc", lvl:"plus", bild:netz("172.16.8.1","172.16.8.2","172.16.80.3"), q:"Ist dieses Netz richtig eingestellt?", a:["Nein, der untere Rechner hat 80 statt 8.","Ja, alles passt.","Nein, zwei Adressen sind doppelt.","Nein, 172 ist verboten."], r:0, e:"Genau lesen: 172.16.80 ist nicht 172.16.8. Solche Tippfehler sind der häufigste Fehler in Filius." },
+  { t:"mc", lvl:"plus", q:"In welchem Modus trägst du in Filius die IP-Adresse eines Rechners ein?", a:["Entwurfsmodus (Hammer)","Aktionsmodus (grünes Dreieck)","Im Webbrowser","In der Befehlszeile"], r:0, e:"Bauen und einstellen im Entwurfsmodus. Benutzen im Aktionsmodus." },
+  { t:"mc", lvl:"plus", q:"Du willst in Filius ping benutzen. Was musst du vorher tun?", a:["Im Aktionsmodus die Befehlszeile installieren","Im Entwurfsmodus einen Access Point bauen","Den DNS-Server löschen","Die Netzmaske auf 0 stellen"], r:0, e:"Software wie die Befehlszeile wird im Aktionsmodus installiert, dann „Änderungen übernehmen“." },
+  { t:"mc", lvl:"profi", q:"Der ping kommt an, aber die Webseite mit dem Namen lädt nicht. Mit der IP-Adresse lädt sie. Wo liegt der Fehler?", a:["beim DNS-Server oder seinem Eintrag","beim Kabel","bei der Netzmaske","am Switch"], r:0, e:"Netz und Webserver funktionieren, sonst ginge es auch mit der IP nicht. Nur die Übersetzung Name zu IP fehlt: DNS." }
+]},
+{ id:"dns", titel:"DNS und Webserver", sub:"Telefonbuch, Ablauf, Was passiert, wenn …?", ic:IC.dns, c:"#6C5CE7", ct:"#E8E5FD",
+  merk:'<table><tr><th>DNS-Server</th><td>das <b>Telefonbuch</b> des Internets. Er übersetzt den Namen einer Webseite in die IP-Adresse des Webservers. Die Seite selbst hat er nicht.</td></tr><tr><th>Webserver</th><td>speichert die Webseite und schickt sie an den Browser.</td></tr></table><ol class="ablauf"><li>Der Browser fragt den DNS-Server nach der IP-Adresse des Namens.</li><li>Der DNS-Server antwortet mit der IP-Adresse.</li><li>Der Browser fragt den Webserver mit dieser IP nach der Seite.</li><li>Der Webserver schickt die Seite, der Browser zeigt sie an.</li></ol><p>Fällt der DNS-Server aus, lädt die Seite mit dem Namen nicht. Mit der IP-Adresse geht es trotzdem.</p><div class="merksatz">Der DNS-Server liefert die Nummer, der Webserver liefert die Seite.</div>',
+  aufgaben:[
+  { t:"reihe", lvl:"probe", q:'Du tippst <span class="mono">www.schulbib.de</span> ein. Tippe die Schritte in der richtigen Reihenfolge an.', items:["Der Browser fragt den DNS-Server nach der IP-Adresse.","Der DNS-Server antwortet mit der IP-Adresse.","Der Browser fragt den Webserver mit dieser IP nach der Seite.","Der Webserver schickt die Seite, der Browser zeigt sie an."], e:"Erst die Nummer holen (DNS), dann mit der Nummer zur Seite (Webserver)." },
+  { t:"mc", lvl:"probe", q:"Welche Aufgabe hat der DNS-Server?", a:["Er übersetzt den Namen in die IP-Adresse.","Er speichert die Webseite.","Er verbindet die Kabel.","Er funkt das WLAN."], r:0, e:"DNS = Telefonbuch: Name rein, Nummer raus." },
+  { t:"mc", lvl:"probe", q:'Telefonbuch: <span class="mono">www.schulbib.de → 10.2.3.40</span>, <span class="mono">www.tierpark.de → 10.2.3.41</span>. Der Browser will www.tierpark.de. Welche IP bekommt er?', a:["10.2.3.41","10.2.3.40","10.2.3.1","Er bekommt die Seite direkt."], r:0, e:"Im Telefonbuch steht www.tierpark.de bei 10.2.3.41." },
+  { t:"mc", lvl:"probe", q:"Wohin geht der Browser, nachdem er die IP-Adresse bekommen hat?", a:["zum Webserver mit dieser IP","noch einmal zum DNS-Server","zum Switch","zum Access Point"], r:0, e:"Mit der Nummer geht er zum Webserver. Der hat die Seite." },
+  { t:"mc", lvl:"probe", q:"Der DNS-Server ist ausgefallen. Du tippst den Namen einer Seite ein. Was passiert?", a:["Es kommt eine Fehlermeldung, weil der Browser keine IP-Adresse bekommt.","Die Seite erscheint ganz normal.","Der DNS-Server schickt die Seite selbst.","Der Webserver übersetzt den Namen."], r:0, e:"Ohne Telefonbuch keine Nummer. Ohne Nummer findet der Browser den Webserver nicht." },
+  { t:"mc", lvl:"plus", q:"Der DNS-Server ist immer noch aus. Wie kommst du trotzdem auf die Seite?", a:["Die IP-Adresse des Webservers direkt eintippen","Den Namen schneller eintippen","Den Router neu starten","Gar nicht"], r:0, e:"Wer die Nummer kennt, braucht kein Telefonbuch." },
+  { t:"mc", lvl:"plus", q:'Im Telefonbuch steht bei www.schulbib.de aus Versehen die IP von www.tierpark.de. Was passiert?', a:["Der Browser landet beim Tierpark-Webserver und zeigt die falsche Seite.","Die Schulbib-Seite öffnet sich trotzdem.","Der Webserver korrigiert den Fehler.","Es passiert gar nichts."], r:0, e:"Der Browser vertraut dem Telefonbuch. Falsche Nummer, falsche Seite." },
+  { t:"mc", lvl:"plus", q:"Du tippst direkt eine IP-Adresse in den Browser. Brauchst du dafür den DNS-Server?", a:["Nein","Ja"], r:0, e:"Der DNS-Server übersetzt nur Namen. Eine IP-Adresse muss nicht mehr übersetzt werden." },
+  { t:"mc", lvl:"plus", q:"Warum gibt es überhaupt DNS-Server?", a:["Menschen merken sich Namen leichter als Zahlen.","Damit Webseiten bunter werden.","Damit das WLAN schneller wird.","Weil Webserver keine IP-Adresse haben."], r:0, e:"Niemand will sich für jede Seite eine Nummer merken. Der DNS-Server übersetzt." },
+  { t:"mc", lvl:"profi", q:"In Filius lädt die Seite mit Namen nur auf einem Rechner nicht. Die anderen schaffen es. Was fehlt bei diesem Rechner am ehesten?", a:["Im Feld „Domain Name Server“ fehlt die IP des DNS-Servers.","Der Webserver ist aus.","Der DNS-Server hat keinen Eintrag.","Der Switch ist kaputt."], r:0, e:"Jeder Rechner muss wissen, wo das Telefonbuch steht. Bei den anderen geht es, also laufen Webserver und DNS-Server." },
+  { t:"selbst", lvl:"probe", q:"Der DNS-Server ist ausgefallen. Begründe, was passiert, und nenne einen Weg, wie man die Seite trotzdem öffnet.", muster:"Die Seite lädt nicht, es kommt eine Fehlermeldung. Der Browser bekommt vom DNS-Server keine IP-Adresse und weiß nicht, wo der Webserver ist. Man kann die IP-Adresse des Webservers direkt eintippen.", krit:["Seite lädt nicht / Fehlermeldung","Begründung: keine IP-Adresse vom DNS-Server","Weg: IP-Adresse direkt eintippen"] }
+]},
+{ id:"probe", titel:"Probe-Check", sub:"12 gemischte Fragen, wie in der Probe", ic:IC.probe, c:"#17303A", ct:"#E8E5FD", probe:true }
+];
+
+/* ---------- Speicher ---------- */
+var KEY = "netzwerk-profi-v1";
+var stand = {};
+try { stand = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { stand = {}; }
+function speichern() { try { localStorage.setItem(KEY, JSON.stringify(stand)); } catch (e) {} }
+
+var app = document.getElementById("app");
+function $(s, el) { return (el || document).querySelector(s); }
+function mische(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+var LVL = { probe:"Probe-Niveau", plus:"Plus", profi:"Profi" };
+
+function fertigeStationen() { return STATIONEN.filter(function (s) { return stand[s.id] && stand[s.id].fertig; }).length; }
+function sterne() { $("#sterne").textContent = fertigeStationen() + " von " + STATIONEN.length; }
+
+/* ---------- Start ---------- */
+function start() {
+  setNav("lernen");
+  var anteil = Math.round(fertigeStationen() / STATIONEN.length * 100);
+  var html = '<section class="hero rein"><span class="pill">Informatik · Netzwerke</span><h1>Werde <em>Netzwerk-Profi</em></h1>' +
+    '<p>Alles für die Probe und noch ein bisschen mehr. Arbeite die Stationen der Reihe nach durch.</p>' +
+    '<div class="fort" aria-hidden="true"><i style="width:' + anteil + '%"></i></div><span class="klein">' + fertigeStationen() + ' von ' + STATIONEN.length + ' Stationen geschafft</span></section>' +
+    '<section class="auftrag"><h2>So gehst du vor</h2><ol>' +
+    '<li>Tippe auf die nächste Station ohne Haken.</li>' +
+    '<li>Lies zuerst die Karte „Kurz erklärt“.</li>' +
+    '<li>Löse alle Aufgaben. Falsche Aufgaben kommen am Ende noch einmal.</li>' +
+    '<li>Fertig, wenn alle 6 Stationen einen Haken haben. Dann Merkblatt in OneNote einfügen.</li></ol></section>' +
+    '<div class="stationen">';
+  STATIONEN.forEach(function (s, i) {
+    var st = stand[s.id] || {};
+    var info = s.probe ? (st.best != null ? "bestes: " + st.best + "/12" : "") : (st.fertig ? "✓ fertig" : (st.richtig ? st.richtig + "/" + s.aufgaben.length : ""));
+    html += '<button class="station' + (s.probe ? " probe" : "") + '" data-i="' + i + '" style="--c:' + s.c + ';--ct:' + s.ct + '">' +
+      '<span class="nr">' + s.ic + '</span><span><h3>' + (i + 1) + '. ' + esc(s.titel) + '</h3><p>' + esc(s.sub) + '</p></span>' +
+      '<span class="stand' + (st.fertig ? " fertig" : "") + '">' + info + '</span></button>';
+  });
+  html += '</div><p class="installhinweis"><b>Als App aufs Handy:</b> iPhone/iPad: in Safari auf Teilen, dann „Zum Home-Bildschirm“. Android: im Chrome-Menü „App installieren“. Dein Fortschritt bleibt auf diesem Gerät gespeichert.</p>';
+  app.innerHTML = html;
+  Array.prototype.forEach.call(app.querySelectorAll(".station"), function (b) {
+    b.addEventListener("click", function () { var s = STATIONEN[+b.dataset.i]; s.probe ? probeStart() : stationIntro(s); });
+  });
+  sterne();
+  window.scrollTo(0, 0);
+}
+
+function kopf(titel) {
+  return '<div class="kopfzeile"><button class="zurueck" type="button" id="zurueck">← Stationen</button><span class="titel">' + esc(titel) + '</span></div>';
+}
+function zurueckBinden() { $("#zurueck").addEventListener("click", start); }
+
+/* ---------- Station ---------- */
+function stationIntro(s) {
+  app.innerHTML = kopf(s.titel) + '<section class="merk rein"><h2>' + s.ic + ' Kurz erklärt</h2>' + s.merk + '</section>' +
+    '<div class="aktion"><button class="btn tuerkis" id="los" type="button">Los geht’s: ' + s.aufgaben.length + ' Aufgaben</button></div>';
+  zurueckBinden();
+  $("#los").addEventListener("click", function () { lauf(s.aufgaben, s.titel, function (ergebnis) { stationFertig(s, ergebnis); }); });
+  window.scrollTo(0, 0);
+}
+
+function stationFertig(s, erg) {
+  var st = stand[s.id] || {};
+  st.fertig = true; st.richtig = Math.max(st.richtig || 0, erg.ersterVersuch);
+  stand[s.id] = st; speichern(); sterne();
+  var naechste = STATIONEN[STATIONEN.indexOf(s) + 1];
+  app.innerHTML = kopf(s.titel) + '<section class="card fertigkarte rein"><p class="bold">Station geschafft!</p><div class="gross">' + erg.ersterVersuch + ' / ' + s.aufgaben.length + '</div>' +
+    '<p>beim ersten Versuch richtig</p><p class="klein">' + (erg.ersterVersuch === s.aufgaben.length ? "Stark, alles auf Anhieb." : "Die falschen hast du am Ende nachgeholt. Lies die Karte „Kurz erklärt“ noch einmal, dann sitzt es.") + '</p></section>' +
+    '<div class="aktion"><button class="btn hell" id="nochmal" type="button">Noch einmal</button>' +
+    (naechste ? '<button class="btn tuerkis" id="weiter" type="button">Weiter: ' + esc(naechste.titel) + '</button>' : '') + '</div>';
+  zurueckBinden();
+  $("#nochmal").addEventListener("click", function () { stationIntro(s); });
+  if (naechste) $("#weiter").addEventListener("click", function () { naechste.probe ? probeStart() : stationIntro(naechste); });
+}
+
+/* ---------- Ablauf einer Aufgabenreihe ---------- */
+function lauf(aufgaben, titel, fertig, ohneWiederholung) {
+  var queue = aufgaben.map(function (a, i) { return { a:a, i:i, versuch:0 }; });
+  var gesamt = aufgaben.length, erledigt = 0, ersterVersuch = 0;
+  function naechste() {
+    if (!queue.length) { fertig({ ersterVersuch:ersterVersuch, gesamt:gesamt }); return; }
+    var item = queue.shift();
+    zeige(item.a, titel, erledigt, gesamt, function (richtig) {
+      if (item.versuch === 0 && richtig) ersterVersuch++;
+      item.versuch++;
+      if (richtig || ohneWiederholung) erledigt++; else queue.push(item);
+      naechste();
+    }, item.versuch > 0);
+  }
+  naechste();
+}
+
+function zeige(a, titel, erledigt, gesamt, weiter, wiederholung) {
+  var html = kopf(titel) + '<div class="fort" aria-hidden="true"><i style="width:' + Math.round(erledigt / gesamt * 100) + '%"></i></div>' +
+    '<section class="card rein" id="karte"><span class="lvl ' + a.lvl + '">' + LVL[a.lvl] + (wiederholung ? " · noch einmal" : "") + '</span>' +
+    (a.bild ? '<div class="bild">' + a.bild + '</div>' : '') + '<p class="frage">' + a.q + '</p><div id="feld"></div>' +
+    '<div class="feedback" id="fb" role="status" aria-live="polite"></div><div class="aktion"><button class="btn tuerkis versteckt" id="weiter" type="button">Weiter</button></div></section>';
+  app.innerHTML = html;
+  zurueckBinden();
+  window.scrollTo(0, 0);
+  var feld = $("#feld"), fb = $("#fb"), btn = $("#weiter");
+  var ergebnis = null;
+  function melde(richtig, text) {
+    ergebnis = richtig;
+    fb.className = "feedback zeigen " + (richtig ? "gut" : "schlecht");
+    fb.innerHTML = "<b>" + (richtig ? "Richtig!" : "Noch nicht.") + "</b>" + (text || "");
+    btn.classList.remove("versteckt");
+    btn.focus({ preventScroll:true });
+    fb.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+  btn.addEventListener("click", function () { weiter(ergebnis); });
+  TYPEN[a.t](a, feld, melde);
+}
+
+var TYPEN = {
+  mc: function (a, feld, melde) {
+    var reihenfolge = mische(a.a.map(function (t, i) { return i; }));
+    feld.innerHTML = '<div class="opts">' + reihenfolge.map(function (i) { return '<button class="opt" type="button" data-i="' + i + '">' + a.a[i] + '</button>'; }).join("") + '</div>';
+    var knoepfe = feld.querySelectorAll(".opt");
+    Array.prototype.forEach.call(knoepfe, function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.dataset.i, ok = i === a.r;
+        Array.prototype.forEach.call(knoepfe, function (k) { k.disabled = true; if (+k.dataset.i === a.r) k.classList.add("richtig"); });
+        if (!ok) { b.classList.add("falsch"); b.classList.add("wackeln"); }
+        melde(ok, " " + a.e);
+      });
+    });
+  },
+  paare: function (a, feld, melde) {
+    var links = mische(a.paare.map(function (p, i) { return i; })), rechts = mische(a.paare.map(function (p, i) { return i; }));
+    feld.innerHTML = '<p class="klein" style="margin:-4px 0 10px">Tippe links, dann rechts.</p><div class="zweispalten"><div class="opts" id="li">' +
+      links.map(function (i) { return '<button class="opt" type="button" data-i="' + i + '"><b>' + a.paare[i][0] + '</b></button>'; }).join("") + '</div><div class="opts" id="re">' +
+      rechts.map(function (i) { return '<button class="opt" type="button" data-i="' + i + '">' + a.paare[i][1] + '</button>'; }).join("") + '</div></div>';
+    var gewaehlt = null, fehler = 0, geschafft = 0;
+    Array.prototype.forEach.call(feld.querySelectorAll("#li .opt"), function (b) {
+      b.addEventListener("click", function () {
+        if (b.disabled) return;
+        Array.prototype.forEach.call(feld.querySelectorAll("#li .opt"), function (k) { k.classList.remove("gewaehlt"); });
+        b.classList.add("gewaehlt"); gewaehlt = b;
+      });
+    });
+    Array.prototype.forEach.call(feld.querySelectorAll("#re .opt"), function (b) {
+      b.addEventListener("click", function () {
+        if (b.disabled || !gewaehlt) return;
+        if (gewaehlt.dataset.i === b.dataset.i) {
+          [gewaehlt, b].forEach(function (k) { k.classList.remove("gewaehlt"); k.classList.add("richtig"); k.disabled = true; });
+          gewaehlt = null; geschafft++;
+          if (geschafft === a.paare.length) melde(fehler <= 1, fehler ? " " + fehler + (fehler === 1 ? " Fehlversuch. " : " Fehlversuche. ") + a.e : " " + a.e);
+        } else {
+          fehler++; b.classList.add("falsch", "wackeln");
+          setTimeout(function () { b.classList.remove("falsch", "wackeln"); }, 600);
+        }
+      });
+    });
+  },
+  reihe: function (a, feld, melde) {
+    var ord = mische(a.items.map(function (t, i) { return i; }));
+    feld.innerHTML = '<div class="reihe">' + ord.map(function (i) { return '<button class="opt" type="button" data-i="' + i + '"><b class="platz"></b><span>' + a.items[i] + '</span></button>'; }).join("") + '</div>' +
+      '<div class="aktion"><button class="btn hell" id="neu" type="button">Neu anfangen</button></div>';
+    var folge = [];
+    var knoepfe = feld.querySelectorAll(".reihe .opt");
+    function reset() { folge = []; Array.prototype.forEach.call(knoepfe, function (k) { k.classList.remove("gesetzt", "richtig", "falsch"); k.disabled = false; $(".platz", k).textContent = ""; }); }
+    $("#neu", feld).addEventListener("click", reset);
+    Array.prototype.forEach.call(knoepfe, function (b) {
+      b.addEventListener("click", function () {
+        if (b.classList.contains("gesetzt")) return;
+        folge.push(+b.dataset.i); b.classList.add("gesetzt"); $(".platz", b).textContent = folge.length;
+        if (folge.length === a.items.length) {
+          var ok = folge.every(function (v, i) { return v === i; });
+          Array.prototype.forEach.call(knoepfe, function (k) { k.disabled = true; var soll = +k.dataset.i; k.classList.add(folge.indexOf(soll) === soll ? "richtig" : "falsch"); $(".platz", k).textContent = soll + 1; });
+          $("#neu", feld).disabled = true;
+          melde(ok, (ok ? " " : " Die richtigen Nummern stehen jetzt links. ") + a.e);
+        }
+      });
+    });
+  },
+  ip: function (a, feld, melde) {
+    var teile = a.ip.split(".");
+    feld.innerHTML = '<div class="ip">' + teile.map(function (z, i) { return (i ? "<span>.</span>" : "") + '<button type="button" data-i="' + i + '" aria-pressed="false">' + z + '</button>'; }).join("") + '</div>' +
+      '<div class="aktion"><button class="btn" id="pruefen" type="button">Prüfen</button></div>';
+    var soll = a.teil === "netz" ? [0, 1, 2] : [3];
+    var knoepfe = feld.querySelectorAll(".ip button");
+    Array.prototype.forEach.call(knoepfe, function (b) {
+      b.addEventListener("click", function () { var an = b.classList.toggle("an"); b.setAttribute("aria-pressed", String(an)); });
+    });
+    $("#pruefen", feld).addEventListener("click", function () {
+      var gew = [];
+      Array.prototype.forEach.call(knoepfe, function (k) { if (k.classList.contains("an")) gew.push(+k.dataset.i); k.disabled = true; });
+      var ok = gew.length === soll.length && soll.every(function (i) { return gew.indexOf(i) >= 0; });
+      Array.prototype.forEach.call(knoepfe, function (k) { var i = +k.dataset.i; k.classList.remove("an"); k.classList.add(soll.indexOf(i) >= 0 ? "ok" : (gew.indexOf(i) >= 0 ? "nein" : "x")); });
+      this.disabled = true;
+      melde(ok, " Netzteil = die ersten drei Zahlen (" + teile.slice(0, 3).join(".") + "), Geräteteil = die letzte Zahl (" + teile[3] + ").");
+    });
+  },
+  selbst: function (a, feld, melde) {
+    feld.innerHTML = '<textarea id="txt" placeholder="Schreib deine Antwort hier oder in dein Heft."></textarea>' +
+      '<div class="aktion"><button class="btn" id="zeig" type="button">Musterlösung zeigen</button></div>' +
+      '<div class="muster" id="muster"><div class="loes"><b>Musterlösung:</b> ' + a.muster + '</div><p class="klein">Hake ab, was in deiner Antwort vorkommt. Jeder Haken ist ein Punkt in der Probe.</p>' +
+      a.krit.map(function (k, i) { return '<label class="check"><input type="checkbox" data-i="' + i + '"><span>' + k + '</span></label>'; }).join("") +
+      '<div class="aktion"><button class="btn tuerkis" id="fertig" type="button">Fertig abgehakt</button></div></div>';
+    $("#zeig", feld).addEventListener("click", function () { $("#muster", feld).classList.add("zeigen"); this.disabled = true; $("#muster", feld).scrollIntoView({ behavior:"smooth", block:"start" }); });
+    $("#fertig", feld).addEventListener("click", function () {
+      var n = feld.querySelectorAll(".check input:checked").length;
+      this.disabled = true;
+      melde(n === a.krit.length, " Du hast " + n + " von " + a.krit.length + " Punkten abgehakt." + (n < a.krit.length ? " Schreib die fehlenden Teile jetzt in dein Heft dazu." : ""));
+    });
+  }
+};
+
+/* ---------- Probe-Check ---------- */
+function probeStart() {
+  var pool = [];
+  STATIONEN.forEach(function (s) { if (s.aufgaben) s.aufgaben.forEach(function (a) { if (a.t !== "selbst") pool.push(a); }); });
+  var auswahl = [];
+  ["netze", "komp", "ip", "ping", "dns"].forEach(function (id) {
+    var s = STATIONEN.filter(function (x) { return x.id === id; })[0];
+    var kand = mische(s.aufgaben.filter(function (a) { return a.t !== "selbst"; }));
+    auswahl = auswahl.concat(kand.slice(0, id === "dns" || id === "ip" ? 3 : 2));
+  });
+  auswahl = mische(auswahl).slice(0, 12);
+  app.innerHTML = kopf("Probe-Check") + '<section class="merk rein"><h2>' + IC.probe + ' Probe-Check</h2><p>12 Fragen aus allen Stationen, zufällig gemischt. Jede Frage gibt es nur einmal, ohne Wiederholung, wie in der echten Probe.</p>' +
+    '<p>Schreib dein Ergebnis am Ende ins Heft.</p></section><div class="aktion"><button class="btn tuerkis" id="los" type="button">Probe-Check starten</button></div>';
+  zurueckBinden();
+  $("#los").addEventListener("click", function () {
+    lauf(auswahl, "Probe-Check", function (erg) {
+      var st = stand.probe || {};
+      st.best = Math.max(st.best || 0, erg.ersterVersuch);
+      if (erg.ersterVersuch >= 10) st.fertig = true;
+      stand.probe = st; speichern(); sterne();
+      var n = erg.ersterVersuch;
+      var urteil = n >= 11 ? "Du bist bereit für die Probe." : n >= 8 ? "Fast. Wiederhole die Stationen, bei denen du gestolpert bist." : "Geh die Stationen noch einmal der Reihe nach durch.";
+      app.innerHTML = kopf("Probe-Check") + '<section class="card fertigkarte rein"><p class="bold">Dein Ergebnis</p><div class="gross">' + n + ' / 12</div><p>' + urteil + '</p>' +
+        '<p class="klein">Ab 10 richtigen bekommt der Probe-Check einen Haken. Schreib ins Heft: „Probe-Check Netzwerke: ' + n + ' von 12“.</p></section>' +
+        '<div class="aktion"><button class="btn hell" id="nochmal" type="button">Neue Fragen</button><button class="btn tuerkis" id="heim" type="button">Zu den Stationen</button></div>';
+      zurueckBinden();
+      $("#nochmal").addEventListener("click", probeStart);
+      $("#heim").addEventListener("click", start);
+    }, true);
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Merkblatt ---------- */
+function merkblatt() {
+  setNav("merk");
+  var teile = STATIONEN.filter(function (s) { return s.merk; }).map(function (s, i) {
+    return '<section class="merk"><h2>' + s.ic + ' ' + (i + 1) + '. ' + esc(s.titel) + '</h2>' + s.merk + '</section>';
+  }).join("");
+  app.innerHTML = '<div class="rein">' + document.getElementById("merkblatt-tpl").innerHTML + teile + '</div>';
+  var teilen = $("#onenote");
+  if (teilen) teilen.addEventListener("click", function () { merkblattTeilen(teilen); });
+  window.scrollTo(0, 0);
+}
+function merkblattTeilen(knopf) {
+  var url = "merkblatt.pdf";
+  var info = $("#onenote-info");
+  knopf.disabled = true;
+  fetch(url).then(function (r) { if (!r.ok) throw new Error("http"); return r.blob(); }).then(function (blob) {
+    var datei = new File([blob], "Merkblatt-Netzwerke.pdf", { type:"application/pdf" });
+    knopf.disabled = false;
+    if (navigator.canShare && navigator.canShare({ files:[datei] })) {
+      knopf.textContent = "Jetzt an OneNote senden";
+      knopf.onclick = function () {
+        navigator.share({ files:[datei], title:"Merkblatt Netzwerke" }).catch(function () {});
+      };
+      info.innerHTML = "<b>Noch einmal tippen</b>, dann im Teilen-Menü OneNote wählen. In OneNote <b>„Ausdruck einfügen“</b> wählen, nicht „Anlage“.";
+    } else {
+      window.open(url, "_blank");
+      info.innerHTML = "Das PDF ist offen. Speichere es und füge es in OneNote über Einfügen, Datei, <b>Ausdruck</b> ein.";
+    }
+  }).catch(function () {
+    knopf.disabled = false;
+    info.textContent = "Das PDF konnte nicht geladen werden. Prüfe das Internet und versuche es noch einmal.";
+  });
+}
+
+/* ---------- Navigation ---------- */
+function setNav(w) {
+  $("#nav-lernen").setAttribute("aria-pressed", String(w === "lernen"));
+  $("#nav-merk").setAttribute("aria-pressed", String(w === "merk"));
+}
+$("#nav-lernen").addEventListener("click", start);
+$("#nav-merk").addEventListener("click", merkblatt);
+$("#home").addEventListener("click", start);
+
+if (location.hash === "#merkblatt") merkblatt(); else start();
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(function () {});
+}
+})();
+</script>
+</body>
+</html>

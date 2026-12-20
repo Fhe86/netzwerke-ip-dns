@@ -125,6 +125,7 @@
       <button class="tab t1" role="tab" id="tab-ablauf" aria-controls="ablauf" aria-selected="true">Ablauf</button>
       <button class="tab t2" role="tab" id="tab-praesentation" aria-controls="praesentation" aria-selected="false">Präsentation</button>
       <button class="tab t3" role="tab" id="tab-material" aria-controls="material" aria-selected="false">Material</button>
+      <button class="tab t4" role="tab" id="tab-ueben" aria-controls="ueben" aria-selected="false">Üben</button>
       <button class="tab t5" role="tab" id="tab-lehrkraft" aria-controls="lehrkraft" aria-selected="false">Lehrkraft</button>
     </div>
   </div>
@@ -198,6 +199,7 @@
       <button class="filter" aria-pressed="false" data-filter="Arbeitsblätter">Arbeitsblätter</button>
       <button class="filter" aria-pressed="false" data-filter="Filius">Filius</button>
       <button class="filter" aria-pressed="false" data-filter="Hefteintrag">Hefteintrag</button>
+      <button class="filter" aria-pressed="false" data-filter="Üben">Üben</button>
     </div>
     <div class="grid" id="cards">
       <article class="card" data-gruppe="Arbeitsblätter" style="--c:var(--t)">
@@ -248,6 +250,71 @@
           </div>
         </div>
       </article>
+      <article class="card" data-gruppe="Üben" style="--c:var(--t)">
+        <div class="thumb"><img src="material/vorschau/merkblatt.jpg" alt="Vorschau Merkblatt Netzwerke" loading="lazy"></div>
+        <div class="body">
+          <span class="badge">A4, 2 Seiten</span>
+          <h3>Merkblatt Netzwerke</h3>
+          <p>Netzarten, Komponenten, IP, ping, DNS: alles für die Probe</p>
+          <div class="btns">
+            <a class="btn" href="material/merkblatt.pdf" target="_blank" rel="noopener">Ansehen</a>
+            <a class="btn ghost" href="material/merkblatt.pdf" download>PDF laden</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" id="ueben" role="tabpanel" aria-labelledby="tab-ueben" hidden>
+    <h2>Übungsstunde: Selbst lernen mit der App</h2>
+    <p class="intro">Vorbereitung auf den Leistungsnachweis. Die Klasse arbeitet allein mit der Lern-App am Handy oder iPad, auch geeignet für eine Vertretung. Alles für die Probe plus schwerere Aufgaben für Schnelle.</p>
+    <div class="uwrap" style="margin-bottom:28px">
+      <div class="qr"><img src="qr-lernen.png" alt="QR-Code zur Lern-App"><span>fhe86.github.io/netzwerke-ip-dns/lernen/</span></div>
+      <div>
+        <h3 style="margin:0 0 6px; font-size:20px">Lern-App „Netzwerk-Profi“</h3>
+        <p style="margin:0 0 10px; color:var(--muted)">5 Stationen mit Merkkarte und Übungen (Netzarten, Komponenten, IP-Adresse, Fehler-Detektiv, DNS), dazu ein Probe-Check mit 12 Zufallsfragen und das Merkblatt mit OneNote-Knopf. Läuft auch offline und lässt sich als App auf den Home-Bildschirm legen. Es werden keine Namen gespeichert, der Fortschritt bleibt auf dem Gerät.</p>
+        <div class="btns" style="padding-top:0">
+          <a class="btn tuerkis" href="lernen/" target="_blank" rel="noopener">Lern-App öffnen</a>
+          <button class="btn ghost" type="button" data-kopie="https://fhe86.github.io/netzwerke-ip-dns/lernen/" data-meldung="kopiert-lernen">Link kopieren</button>
+          <a class="btn ghost" href="qr-lernen.png" download>QR-Code laden</a>
+        </div>
+        <p id="kopiert-lernen" style="margin:10px 0 0; color:var(--td); font-weight:bold" hidden>Kopiert.</p>
+      </div>
+    </div>
+    <h2 style="font-size:22px">Ablauf in 45 Minuten</h2>
+    <ol class="phasen">
+        <li class="phase">
+          <div class="zeit">0 bis 5<small>Min.</small></div>
+          <div><h3>Start: App öffnen <span class="kern">Kern</span></h3><p>QR-Code zeigen oder Link teilen. Alle öffnen die Lern-App am Handy oder iPad und legen sie auf den Home-Bildschirm.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="qr-lernen.png" target="_blank" rel="noopener">QR-Code groß</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">5 bis 30<small>Min.</small></div>
+          <div><h3>Stationen 1 bis 5 <span class="kern">Kern</span></h3><p>Einzelarbeit. Jede Station: erst „Kurz erklärt“ lesen, dann alle Aufgaben. Falsche Aufgaben kommen am Ende noch einmal. Wer hängt, fragt zuerst den Nachbarn.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="lernen/" target="_blank" rel="noopener">Lern-App</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">30 bis 38<small>Min.</small></div>
+          <div><h3>Probe-Check <span class="kern">Kern</span></h3><p>12 gemischte Fragen ohne Wiederholung. Ergebnis ins Heft: „Probe-Check Netzwerke: … von 12“. Unter 10: Stationen mit Fehlern wiederholen.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="lernen/" target="_blank" rel="noopener">Lern-App</a></div></div>
+        </li>
+        <li class="phase">
+          <div class="zeit">38 bis 45<small>Min.</small></div>
+          <div><h3>Sicherung <span class="kern">Kern</span></h3><p>Merkblatt in OneNote als Ausdruck einfügen (Knopf in der App). Wer fertig ist: Arbeitsblatt 1 oder 2 noch einmal ohne Hilfe lösen und mit der Lösung vergleichen.</p><div class="brauchst"><span>Du brauchst jetzt:</span><a class="mchip" href="material/merkblatt.pdf" target="_blank" rel="noopener">Merkblatt Netzwerke</a><a class="mchip" href="material/ab-ip.pdf" target="_blank" rel="noopener">Arbeitsblatt 1: IP-Adresse</a><a class="mchip" href="material/ab-dns.pdf" target="_blank" rel="noopener">Arbeitsblatt 2: DNS und Webserver</a></div></div>
+        </li>
+    </ol>
+    <div class="hinweise">
+      <div class="hint"><h3>Ansage an die Klasse</h3><ul>
+        <li>Stationen der Reihe nach, keine überspringen.</li>
+        <li>Ziel: alle 6 Haken, Probe-Check ab 10 von 12.</li>
+        <li>Merkblatt in OneNote, Ergebnis ins Heft.</li>
+      </ul></div>
+      <div class="hint"><h3>Stufen in der App</h3><ul>
+        <li><b>Probe-Niveau:</b> so kommt es dran.</li>
+        <li><b>Plus:</b> etwas schwerer, Transfer.</li>
+        <li><b>Profi:</b> Zusatzwissen, kommt nicht in der Probe.</li>
+      </ul></div>
+      <div class="hint"><h3>Ohne Handy?</h3><ul>
+        <li>iPad oder Rechner im Computerraum, Link reicht.</li>
+        <li>Notfall: Merkblatt und Arbeitsblätter auf Papier.</li>
+      </ul></div>
     </div>
   </section>
 
@@ -365,7 +432,7 @@
 <script>
 (function () {
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-  var ids = ['ablauf', 'praesentation', 'material', 'lehrkraft'];
+  var ids = ['ablauf', 'praesentation', 'material', 'ueben', 'lehrkraft'];
   function show(id, push) {
     if (ids.indexOf(id) === -1) { id = 'ablauf'; }
     tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.id === 'tab-' + id)); });
@@ -397,6 +464,14 @@
     function ok() { document.getElementById('kopiert').hidden = false; }
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(u).then(ok, function () { window.prompt('Link kopieren:', u); }); }
     else { window.prompt('Link kopieren:', u); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-kopie]'), function (b) {
+    b.addEventListener('click', function () {
+      var u = b.getAttribute('data-kopie'), m = document.getElementById(b.getAttribute('data-meldung'));
+      function ok() { if (m) m.hidden = false; }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(u).then(ok, function () { window.prompt('Link kopieren:', u); }); }
+      else { window.prompt('Link kopieren:', u); }
+    });
   });
 })();
 </script>
